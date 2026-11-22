@@ -8,6 +8,9 @@ jobs:
   build:
     name: Build Unity Project
     runs-on: ubuntu-latest
+    permission:
+      contents: read
+      checks: write
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@main
