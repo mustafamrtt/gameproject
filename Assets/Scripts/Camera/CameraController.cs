@@ -8,10 +8,7 @@ public class CameraController : MonoBehaviour
 
     public GameObject _child;
 
-    private void Awake()
-    {
 
-    }
 
 
     // Update is called once per frame
