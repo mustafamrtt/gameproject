@@ -1,16 +1,32 @@
 using UnityEngine;
 
-public class DummyRandomAI : MonoBehaviour
+
+public class DummyRandomAI : MonoBehaviour, IRacingAIModel
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public int StateSize => 11;
+
+    public (MoveAction move, SkillAction skill) Predict(float[] state, bool isTraining)
     {
-        
+        return (MoveAction.StraightThrottle, SkillAction.None);
     }
 
-    // Update is called once per frame
-    void Update()
+    public void StepFeedback(
+        float[] state,
+        MoveAction move, SkillAction skill,
+        float reward, float[] nextState, bool done)
     {
-        
+    }
+
+    public void LoadWeights(string jsonContent)
+    {
+    }
+
+    public string ExportWeights()
+    {
+        return string.Empty;
+    }
+
+    public void ResetRandomWeights()
+    {
     }
 }
