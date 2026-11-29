@@ -85,6 +85,9 @@ mono_crash.*
 *.unitypackage.meta
 *.app
 
+.venv/
+ __pycache__/
+
 # Crashlytics generated file
 crashlytics-build.properties
 
