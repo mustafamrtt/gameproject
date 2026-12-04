@@ -119,6 +119,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &117097871 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3782315354755755945, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+  m_PrefabInstance: {fileID: 4736776242909972906}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 994f69b21b9df9841968794c83b305f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
 --- !u!1001 &258786005
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1031,6 +1042,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1835865046}
   - component: {fileID: 1835865045}
+  - component: {fileID: 1835865047}
   m_Layer: 0
   m_Name: Client
   m_TagString: Untagged
@@ -1065,6 +1077,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1835865047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835865044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fd81d501c48e2248942160168a2ccd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimulationManager
+  _agent: {fileID: 117097871}
+  client: {fileID: 1835865045}
 --- !u!1 &2050011934
 GameObject:
   m_ObjectHideFlags: 0
