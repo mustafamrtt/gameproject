@@ -26,12 +26,8 @@ namespace TcpAiClient
 
         private CancellationTokenSource _cts;
 
-        float[] obs = new float[] { 1f, 2f, 3f };
 
-        private bool isRequestInFlight = false;
-
-        private int stepcounter = 3;
-
+        public bool IsConnected => _client != null && _client.Connected && _writer != null;
         private async void Start()
         {
             await ConnectAsync();
@@ -48,21 +44,7 @@ namespace TcpAiClient
             _client?.Close();
         }
 
-        private async void FixedUpdate()
-        {
-            if (!(isRequestInFlight || _client == null || !_client.Connected || _writer == null))
-            {
-                if (stepcounter == 3)
-                {
-                    stepcounter = 0;
-                    await Response();
-                }
-                stepcounter++;
 
-
-            }
-
-        }
 
         private async Task ConnectAsync()
         {
@@ -88,25 +70,22 @@ namespace TcpAiClient
             }
 
         }
-        private async Task Response()
+        public async Task<ActionPacket> SendObservationAsync(ObservationPacket packet)
         {
+            if (!IsConnected) return null;
+
             try
             {
-                isRequestInFlight = true;
-                await _writer.WriteLineAsync(JsonUtility.ToJson(new ObservationPacket { obs = obs, reward = 0f, done = false }));
-
+                await _writer.WriteLineAsync(JsonUtility.ToJson(packet));
                 string response = await _reader.ReadLineAsync();
-                if (string.IsNullOrEmpty(response)) return;
-                ActionPacket actionPacket = JsonUtility.FromJson<ActionPacket>(response);
-                Debug.Log(actionPacket.action);
+                if (string.IsNullOrEmpty(response)) return null;
+
+                return JsonUtility.FromJson<ActionPacket>(response);
             }
             catch (Exception e)
             {
                 Debug.LogError(e);
-            }
-            finally
-            {
-                isRequestInFlight = false;
+                return null;
             }
         }
 

@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+using TcpAiClient;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -16,11 +18,16 @@ using UnityEngine;
 public class CarAIAgent : MonoBehaviour
 {
     private CarSensors _carSensors;
+
+    [SerializeField] private Client _client;
     [SerializeField] private float _rayLength = 2.0f;
     [SerializeField] private float _scanLength = 5.0f;
     private float[] _states; public float[] States => _states;
     private int _statesLength = 11;
 
+    private bool IsRequested = false;
+
+    private int stepCounter = 0;
     private void Awake()
     {
         _states = new float[_statesLength];
@@ -30,9 +37,34 @@ public class CarAIAgent : MonoBehaviour
         _carSensors = GetComponent<CarSensors>();
     }
 
-    private void FixedUpdate()
+    private async void FixedUpdate()
     {
+        if (_client == null || !_client.IsConnected || IsRequested) return;
+
+        stepCounter++;
+        if (stepCounter < 3) return;
+        stepCounter = 0;
+
         UpdateStates();
+
+        IsRequested = true;
+
+        var packet = new ObservationPacket
+        {
+            obs = _states,
+            reward = 0f,
+            done = false
+
+        };
+        ActionPacket action = await _client.SendObservationAsync(packet);
+        IsRequested = false;
+
+        if (action != null)
+        {
+            //aksiyon araca verilecek
+            Debug.Log(action.action);
+        }
+
     }
     public void UpdateStates()
     {
@@ -56,5 +88,5 @@ public class CarAIAgent : MonoBehaviour
         Debug.Log("NEAREST X SENSOR " + 9 + ": " + _states[9]);
         Debug.Log("NEAREST Z SENSOR " + 10 + ": " + _states[10]);
     }
-    
+
 }
