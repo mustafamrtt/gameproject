@@ -6,7 +6,6 @@ public class CarController : MonoBehaviour
     [SerializeField] private float _maxSteerAngle = 30f;
     [SerializeField] private float _maxMotorTorque = 1200f;
     [SerializeField] private float _maxBrakeTorque = 2500f;
-
     private Rigidbody _rb;
 
     private void Awake()
