@@ -332,6 +332,17 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &577097359 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8149147095049010671, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+  m_PrefabInstance: {fileID: 4736776242909972906}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 290161c45a812344f863adddff2da7b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarController
 --- !u!1 &595704360
 GameObject:
   m_ObjectHideFlags: 0
@@ -1270,6 +1281,10 @@ PrefabInstance:
       propertyPath: _client
       value: 
       objectReference: {fileID: 1835865045}
+    - target: {fileID: 3782315354755755945, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: _carController
+      value: 
+      objectReference: {fileID: 577097359}
     - target: {fileID: 7146478848026358747, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
       propertyPath: m_Name
       value: KartClassic_Agent

@@ -12,6 +12,6 @@ namespace TcpAiClient
     [Serializable]
     public class ActionPacket
     {
-        public int action;
+        public float[] action;
     }
 }

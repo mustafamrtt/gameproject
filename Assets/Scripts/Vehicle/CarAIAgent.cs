@@ -20,6 +20,8 @@ public class CarAIAgent : MonoBehaviour
 {
     private CarSensors _carSensors;
 
+    public CarController _carController;
+
     [SerializeField] private float _rayLength = 2.0f;
     [SerializeField] private float _scanLength = 5.0f;
     private float[] _states; public float[] States => _states;
@@ -34,6 +36,7 @@ public class CarAIAgent : MonoBehaviour
     private void Start()
     {
         _carSensors = GetComponent<CarSensors>();
+        _carController = GetComponent<CarController>();
 
     }
 
@@ -60,5 +63,23 @@ public class CarAIAgent : MonoBehaviour
         Debug.Log("NEAREST X SENSOR " + 9 + ": " + _states[9]);
         Debug.Log("NEAREST Z SENSOR " + 10 + ": " + _states[10]);
     }
+    public void ApplyAction(ActionPacket packet)
+    {
 
+
+        if (_carController == null || packet == null || packet.action == null || packet.action.Length < 2) return;
+
+        float steer = packet.action[0];
+        float accel = packet.action[1];
+
+        _carController.Steer(steer);
+
+        if (accel > 0)
+            _carController.Throttle(accel);
+
+        else
+            _carController.Throttle(-accel);
+
+
+    }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using TcpAiClient;
 using UnityEngine;
@@ -8,6 +9,7 @@ public class SimulationManager : MonoBehaviour
     [SerializeField] private CarAIAgent _agent;
 
     [SerializeField] private Client client;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     async void Start()
@@ -44,8 +46,7 @@ public class SimulationManager : MonoBehaviour
 
             if (action != null)
             {
-                //aksiyon araca verilecek
-                Debug.Log(action.action);
+                _agent.ApplyAction(action);
             }
             else
             {

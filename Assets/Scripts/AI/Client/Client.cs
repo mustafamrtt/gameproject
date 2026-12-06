@@ -79,7 +79,7 @@ namespace TcpAiClient
                 await _writer.WriteLineAsync(JsonUtility.ToJson(packet));
                 string response = await _reader.ReadLineAsync();
                 if (string.IsNullOrEmpty(response)) return null;
-
+                Debug.Log(response);
                 return JsonUtility.FromJson<ActionPacket>(response);
             }
             catch (Exception e)

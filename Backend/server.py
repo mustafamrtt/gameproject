@@ -41,14 +41,14 @@ while True:
                 if not msg:
                     continue
                 
-                response = (json.dumps({"action":0})+"\n").encode("utf-8")
+                response = (json.dumps({"action":[0,1]})+"\n").encode("utf-8")
                 print(response)
                 connection.sendall(response)
 
             print("Received Data: {}".format(data))
     except Exception as e:
 
-        print(f"Hata:{e}")
+        print(f"Error:{e}")
             
     finally:
         connection.close()
