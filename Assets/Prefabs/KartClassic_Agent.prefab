@@ -3032,6 +3032,7 @@ MonoBehaviour:
   _maxSteerAngle: 30
   _maxMotorTorque: 1200
   _maxBrakeTorque: 2500
+  _laserPrefab: {fileID: 5344008762231834040, guid: 71d9573b0bc7b404a8a3278770c29eb0, type: 3}
 --- !u!114 &7950463175396342372
 MonoBehaviour:
   m_ObjectHideFlags: 0
