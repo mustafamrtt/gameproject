@@ -1,6 +1,7 @@
 import socket
 import json
-
+import training
+from training import train_model 
 tcp_socket = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
 
 server_address = ('127.0.0.1',4343)
@@ -10,6 +11,8 @@ tcp_socket.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
 tcp_socket.bind(server_address)
 
 tcp_socket.listen(1)
+
+messages = []
 
 def buffer_parser(buffer):
 
@@ -41,7 +44,7 @@ while True:
                 if not msg:
                     continue
                 
-                response = (json.dumps({"action":[0,1]})+"\n").encode("utf-8")
+                response = train_model(msg)
                 print(response)
                 connection.sendall(response)
 
@@ -52,10 +55,4 @@ while True:
             
     finally:
         connection.close()
-
-
-
-
-
-
 

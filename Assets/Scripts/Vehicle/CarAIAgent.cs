@@ -44,10 +44,6 @@ public class CarAIAgent : MonoBehaviour
         _checkpointTracker = GetComponent<CheckpointTracker>();
         _checkpointTracker.OnCheckpointPassed += HandleCheckpointPassed;
     }
-    private void FixedUpdate()
-    {
-        UpdateStates();
-    }
 
 
     public void UpdateStates()
