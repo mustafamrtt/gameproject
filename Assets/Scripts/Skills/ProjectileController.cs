@@ -1,0 +1,50 @@
+using System;
+using UnityEngine;
+
+public class ProjectileController : MonoBehaviour
+{
+    [SerializeField] protected float _speed;
+    [SerializeField] protected float _destroyRadius;
+    protected Vector3 _initialPosition;
+    [SerializeField] protected float _force = 250.0f;
+    
+    public GameObject projectiledFrom;
+    protected void Start()
+    {
+        _initialPosition = transform.position;
+    }
+    protected void Update()
+    {
+        Move();
+        CheckBounds();
+    }
+    protected virtual void Move()
+    {
+        transform.position += transform.forward * _speed * Time.deltaTime;
+    }
+    protected virtual bool Hit(float force, Collider other)
+    {
+        Rigidbody targetRb = other.attachedRigidbody;
+        if (!targetRb) return false;
+        Vector3 hitPoint = other.ClosestPoint(transform.position);
+        Vector3 forceDir = transform.forward;
+
+        targetRb.AddForceAtPosition(forceDir * force, hitPoint, ForceMode.Impulse);
+        return true;
+    }
+    protected void CheckBounds()
+    {
+        float delta = (transform.position - _initialPosition).magnitude;
+        if (_destroyRadius < delta) Destroy(gameObject);
+    }
+    protected void OnTriggerEnter(Collider other)
+    {
+        Rigidbody targetRb = other.attachedRigidbody;
+        if (targetRb == null || targetRb.gameObject == projectiledFrom) return;
+
+        if (targetRb.TryGetComponent<CarController>(out _))
+        {
+            if (Hit(_force, other)) Destroy(gameObject);
+        }
+    }
+}
