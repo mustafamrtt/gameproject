@@ -1,5 +1,8 @@
-using Unity.VisualScripting;
+using System.Threading.Tasks;
+using TcpAiClient;
+
 using UnityEngine;
+
 
 
 /*
@@ -17,12 +20,17 @@ using UnityEngine;
 public class CarAIAgent : MonoBehaviour
 {
     private CarSensors _carSensors;
+
+    public CarController _carController;
+
     private CheckpointTracker _checkpointTracker;
     [SerializeField] private float _rayLength = 2.0f;
     [SerializeField] private float _scanLength = 5.0f;
     private float[] _states; public float[] States => _states;
     private int _statesLength = 13;
     private float _pendingReward = 0; // Ödül havuzu
+
+
 
     private void Awake()
     {
@@ -31,6 +39,8 @@ public class CarAIAgent : MonoBehaviour
     private void Start()
     {
         _carSensors = GetComponent<CarSensors>();
+        _carController = GetComponent<CarController>();
+
         _checkpointTracker = GetComponent<CheckpointTracker>();
         _checkpointTracker.OnCheckpointPassed += HandleCheckpointPassed;
     }
@@ -38,6 +48,8 @@ public class CarAIAgent : MonoBehaviour
     {
         UpdateStates();
     }
+
+
     public void UpdateStates()
     {
         if (_carSensors == null) return;
@@ -70,6 +82,25 @@ public class CarAIAgent : MonoBehaviour
         float reward = _pendingReward;
         _pendingReward = 0;
         return reward;
+    }
+    public void ApplyAction(ActionPacket packet)
+    {
+
+
+        if (_carController == null || packet == null || packet.action == null || packet.action.Length < 2) return;
+
+        float steer = packet.action[0];
+        float accel = packet.action[1];
+
+        _carController.Steer(steer);
+
+        if (accel > 0)
+            _carController.Throttle(accel);
+
+        else
+            _carController.Throttle(-accel);
+
+
     }
 
 
