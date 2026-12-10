@@ -19,8 +19,10 @@ public class CheckpointTracker : MonoBehaviour
     public float[] GetClosestCheckpointPosition()
     {
         var checkpoints = GameManager.Instance.Checkpoints;
-        BoxCollider checkpoint = checkpoints[_currentCheckpointIndex];
-        int previousIndex = (_currentCheckpointIndex - 1 + checkpoints.Count) % checkpoints.Count;
+        if (checkpoints == null || checkpoints.Count == 0) return new float[2];
+        int index = _currentCheckpointIndex % checkpoints.Count;
+        BoxCollider checkpoint = checkpoints[index];
+        int previousIndex = (index - 1 + checkpoints.Count) % checkpoints.Count;
 
         float maxDistance = (checkpoint.transform.position -
             checkpoints[previousIndex].transform.position).magnitude;

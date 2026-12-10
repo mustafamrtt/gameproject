@@ -13,10 +13,9 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private SplineInstantiate _checkpointInstantiator;
     public List<BoxCollider> Checkpoints => _checkpoints;
-    
+
     private void Awake()
     {
-        #region Singleton_Awake
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -24,8 +23,9 @@ public class GameManager : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        #endregion
+
         LoadVehicles();
+        CollectCheckpoints();
     }
     private void Start()
     {
@@ -49,9 +49,25 @@ public class GameManager : MonoBehaviour
     {
         _checkpoints.Clear();
 
+        if (_checkpointInstantiator == null)
+        {
+            _checkpointInstantiator = FindFirstObjectByType<SplineInstantiate>();
+            if (_checkpointInstantiator == null)
+            {
+                Debug.LogError("GameManager: Sahnede SplineInstantiate bulunamadı!", this);
+                return;
+            }
+        }
+
         _checkpointInstantiator.UpdateInstances();
 
         SplineContainer splineContainer = _checkpointInstantiator.Container;
+        if (splineContainer == null)
+        {
+            Debug.LogError("GameManager: SplineInstantiate üzerindeki Container boş!", _checkpointInstantiator);
+            return;
+        }
+
         BoxCollider[] found = _checkpointInstantiator.GetComponentsInChildren<BoxCollider>();
         List<(BoxCollider col, float t)> sorted = new(found.Length);
 
@@ -68,5 +84,9 @@ public class GameManager : MonoBehaviour
         {
             _checkpoints.Add(sorted[i].col);
         }
+    }
+    private void Update()
+    {
+        Debug.Log($"SimMode: {Physics.simulationMode} | Gravity: {Physics.gravity} | TimeScale: {Time.timeScale} | Frame: {Time.frameCount}");
     }
 }
