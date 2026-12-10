@@ -130,6 +130,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 994f69b21b9df9841968794c83b305f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
+--- !u!1 &132415039
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 132415040}
+  m_Layer: 0
+  m_Name: SkillContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &132415040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 132415039}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.23112, y: -0.2, z: -3.41103}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &258786005
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -138,6 +169,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3483920045790404529, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+      propertyPath: _fireWidth
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3483920045790404529, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+      propertyPath: _oilContainer
+      value: 
+      objectReference: {fileID: 132415040}
+    - target: {fileID: 3483920045790404529, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+      propertyPath: _bombContainer
+      value: 
+      objectReference: {fileID: 132415040}
+    - target: {fileID: 3483920045790404529, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+      propertyPath: _laserContainer
+      value: 
+      objectReference: {fileID: 132415040}
     - target: {fileID: 4810912518991602691, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
       propertyPath: m_Name
       value: KartClassic_Player
@@ -184,7 +231,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4810912518991602692, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1823163797}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
 --- !u!1 &447401327
@@ -217,7 +267,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 0.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1451612325}
@@ -332,17 +382,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
---- !u!114 &577097359 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8149147095049010671, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
-  m_PrefabInstance: {fileID: 4736776242909972906}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 290161c45a812344f863adddff2da7b1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarController
 --- !u!1 &497569322
 GameObject:
   m_ObjectHideFlags: 0
@@ -455,6 +494,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -45, z: 0}
+--- !u!114 &577097359 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8149147095049010671, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+  m_PrefabInstance: {fileID: 4736776242909972906}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 290161c45a812344f863adddff2da7b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarController
 --- !u!1 &595704360
 GameObject:
   m_ObjectHideFlags: 0
@@ -505,26 +555,26 @@ MonoBehaviour:
         y: 0
         z: 0
       TangentIn:
-        x: -0
-        y: -0
-        z: -9.433825
+        x: 0
+        y: 0
+        z: -0
       TangentOut:
         x: 0
         y: 0
-        z: 7.482479
+        z: 0
       Rotation:
         value:
-          x: 0.000000021632646
-          y: -0.37206548
-          z: -0.0000000064832997
-          w: 0.92820656
+          x: 0
+          y: 0
+          z: 0
+          w: 1
     - Position:
         x: -4.64
         y: 0
         z: 23.404665
       TangentIn:
-        x: -0
-        y: -0
+        x: 0
+        y: 0
         z: -8.393802
       TangentOut:
         x: 0
@@ -532,17 +582,17 @@ MonoBehaviour:
         z: 12.940626
       Rotation:
         value:
-          x: -9.530962e-10
-          y: -0.34823588
-          z: 0.0000000025656144
-          w: 0.93740696
+          x: 0
+          y: -0.34823605
+          z: -0
+          w: 0.9374069
     - Position:
         x: -58.03309
         y: 0
         z: 42.517677
       TangentIn:
-        x: -0
-        y: -0
+        x: 0
+        y: 0
         z: -10.723108
       TangentOut:
         x: 0
@@ -550,17 +600,17 @@ MonoBehaviour:
         z: 11.11892
       Rotation:
         value:
-          x: -9.98454e-10
-          y: 0.8927629
-          z: 5.03863e-10
-          w: -0.45052674
+          x: 0
+          y: 0.89276284
+          z: 0
+          w: -0.45052683
     - Position:
         x: -55.28219
         y: 0
         z: -18.395073
       TangentIn:
-        x: -0
-        y: -0
+        x: 0
+        y: 0
         z: -5.912661
       TangentOut:
         x: 0
@@ -568,35 +618,35 @@ MonoBehaviour:
         z: 3.9796934
       Rotation:
         value:
-          x: -0.0000000033116097
+          x: 0
           y: 0.8121339
-          z: -0.0000000023791997
+          z: 0
           w: 0.5834711
     - Position:
         x: -37.59784
         y: 0
         z: 2.8261437
       TangentIn:
-        x: -0
-        y: -0
-        z: -5.2693143
+        x: 0
+        y: 0
+        z: -6.8021255
       TangentOut:
         x: 0
         y: 0
         z: 6.8021255
       Rotation:
         value:
-          x: -0.000000015008368
-          y: 0.7620442
-          z: -0.0000000127529285
-          w: 0.647525
+          x: 0
+          y: 0.7620443
+          z: 0
+          w: 0.64752495
     - Position:
         x: -20.931408
         y: 0
         z: -40.083366
       TangentIn:
-        x: -0
-        y: -0
+        x: 0
+        y: 0
         z: -14.541598
       TangentOut:
         x: 0
@@ -604,17 +654,17 @@ MonoBehaviour:
         z: 18.304495
       Rotation:
         value:
-          x: -0.000012263701
+          x: 0
           y: 0.89499676
-          z: -0.0000061123133
-          w: 0.44607255
+          z: 0
+          w: 0.44607276
     - Position:
         x: 51.7
         y: 0
         z: -46.76835
       TangentIn:
-        x: -0
-        y: -0
+        x: 0
+        y: 0
         z: -10.78329
       TangentOut:
         x: 0
@@ -622,10 +672,10 @@ MonoBehaviour:
         z: 8.059648
       Rotation:
         value:
-          x: 0.028172003
-          y: 0.31179392
-          z: 0.085464455
-          w: 0.9458788
+          x: 0
+          y: 0.31306392
+          z: 0
+          w: 0.949732
     - Position:
         x: 36.25
         y: 0
@@ -640,24 +690,24 @@ MonoBehaviour:
         z: 4.930602
       Rotation:
         value:
-          x: 0.00000008789958
-          y: -0.62572765
-          z: 0.000000070510566
-          w: 0.7800416
+          x: 3.9488978e-30
+          y: -0.6257278
+          z: -4.922754e-30
+          w: 0.7800415
     m_MetaData:
-    - Mode: 4
+    - Mode: 2
       Tension: 0.5
-    - Mode: 0
+    - Mode: 3
       Tension: 0.5
-    - Mode: 0
+    - Mode: 3
       Tension: 0.5
-    - Mode: 0
+    - Mode: 3
       Tension: 0.5
-    - Mode: 0
+    - Mode: 2
       Tension: 0.5
-    - Mode: 0
+    - Mode: 3
       Tension: 0.5
-    - Mode: 0
+    - Mode: 3
       Tension: 0.5
     - Mode: 2
       Tension: 0.5
@@ -793,7 +843,7 @@ Transform:
   m_GameObject: {fileID: 785931572}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.7, z: 0}
+  m_LocalPosition: {x: 0, y: -0.6, z: 0}
   m_LocalScale: {x: 300, y: 1, z: 300}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -881,6 +931,11 @@ MonoBehaviour:
   m_DeprecatedInstances: []
   m_AutoRefresh: 1
   m_Seed: -2085714623
+--- !u!4 &935497835 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4810912518991602692, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
+  m_PrefabInstance: {fileID: 258786005}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1331458705
 GameObject:
   m_ObjectHideFlags: 0
@@ -1238,6 +1293,143 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1823163796
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1823163797}
+  - component: {fileID: 1823163801}
+  - component: {fileID: 1823163800}
+  - component: {fileID: 1823163799}
+  m_Layer: 2
+  m_Name: Camera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1823163797
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823163796}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.1768271, y: 0, z: 0, w: 0.98424196}
+  m_LocalPosition: {x: 0, y: 1, z: -0.59}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 935497835}
+  m_LocalEulerAnglesHint: {x: 20.37, y: 0, z: 0}
+--- !u!114 &1823163799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823163796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!81 &1823163800
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823163796}
+  m_Enabled: 1
+--- !u!20 &1823163801
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823163796}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
 --- !u!1 &1835865044
 GameObject:
   m_ObjectHideFlags: 0
@@ -1255,7 +1447,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1835865045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1409,6 +1601,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   Vehicles: []
+  _checkpointInstantiator: {fileID: 0}
 --- !u!4 &2079850118
 Transform:
   m_ObjectHideFlags: 0
@@ -1434,7 +1627,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 19.65
+      value: 14.57
       objectReference: {fileID: 0}
     - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1442,7 +1635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.05408
+      value: -2.5
       objectReference: {fileID: 0}
     - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1505,3 +1698,5 @@ SceneRoots:
   - {fileID: 4736776242909972906}
   - {fileID: 2079850118}
   - {fileID: 497569326}
+  - {fileID: 1835865046}
+  - {fileID: 132415040}
