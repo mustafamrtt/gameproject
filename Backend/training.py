@@ -1,3 +1,4 @@
+import os
 from torch import optim,nn
 import torch
 from dqn import DQN
@@ -5,6 +6,7 @@ from experience import ReplayMemory
 import random 
 import math
 import json
+
 
 
 
@@ -24,11 +26,18 @@ n_observations = 13
 
 policy_net = DQN(n_observations,n_actions)
 target_net = DQN(n_observations,n_actions)
+
+if(os.path.exists("trained.pth")):
+    policy_net.load_state_dict(torch.load("trained.pth",weights_only=True))
+    print("trained.pth is ready")
+
 target_net.load_state_dict(policy_net.state_dict())
+target_net.eval()
 
 optimizer = optim.AdamW(policy_net.parameters(),lr=LR,amsgrad=True)
 memory  = ReplayMemory(10000)
 steps_done = 0
+
 
 
 def select_action(state):
@@ -49,7 +58,7 @@ def optimize_model():
     if len(memory) < BATCH_SIZE:
         return
     transition = memory.sample(BATCH_SIZE)
-
+    
     obs_batch, action_batch, reward_batch, next_obs_batch, done_batch = zip(*transition)
 
     state_batch = torch.tensor(obs_batch, dtype=torch.float32)               # [BATCH_SIZE, 12]
@@ -76,6 +85,9 @@ def optimize_model():
     torch.nn.utils.clip_grad_value_(policy_net.parameters(),100)
 
     optimizer.step()
+
+    if(steps_done>0 and steps_done % 1000 == 0):
+        torch.save(policy_net.state_dict(),"trained.pth")
 
 
 ACTIONS = [

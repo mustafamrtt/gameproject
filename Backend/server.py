@@ -1,10 +1,10 @@
 import socket
-import json
-import training
-from training import train_model 
+import argparse
+
+
 tcp_socket = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
 
-server_address = ('127.0.0.1',4343)
+server_address = ('127.0.0.1',7000)
 
 tcp_socket.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
 
@@ -12,11 +12,19 @@ tcp_socket.bind(server_address)
 
 tcp_socket.listen(1)
 
-messages = []
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--mode", choices=["train", "test"], default="train")
+parser.add_argument("--model", choices=["trained","untrained"], default = "untrained")
+args = parser.parse_args()
+
+
+    
 
 def buffer_parser(buffer):
-
     messages = []
+    
 
     while b"\n" in buffer:
         
@@ -26,7 +34,15 @@ def buffer_parser(buffer):
 
     return messages,buffer
 
+if args.mode == "test":
+    from inference import select_model,predict_action
+    select_model(args.model)
+else:
+    from training import train_model
+
+
 while True:
+    
     print("Waiting For Connection")
     connection, client = tcp_socket.accept()
     
@@ -43,10 +59,15 @@ while True:
                 msg  = msg.strip()
                 if not msg:
                     continue
-                
-                response = train_model(msg)
-                print(response)
-                connection.sendall(response)
+                if(args.mode == "test"):
+                    response = predict_action(msg)
+                    if response:
+                        connection.sendall(response)
+                if(args.mode == "train"):
+                    response = train_model(msg)
+                    if response:
+                        print(response)
+                        connection.sendall(response)
 
             print("Received Data: {}".format(data))
     except Exception as e:
