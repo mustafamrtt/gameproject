@@ -96,6 +96,13 @@ public class CarAIAgent : MonoBehaviour
         else
             _carController.Throttle(-accel);
 
+        if (_states[8] == 1.0)
+        {
+            _pendingReward -= 1.0f;
+
+
+        }
+
 
     }
 
