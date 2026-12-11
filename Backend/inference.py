@@ -27,7 +27,7 @@ def select_model(model):
     elif model == "trained":
         checkpoint = torch.load("trained.pth", weights_only=True)
     else:
-        raise ValueError(f"Geçersiz model: {model}")
+        raise ValueError(f"Unvalid model: {model}")
 
    
     policy_net.load_state_dict(checkpoint)

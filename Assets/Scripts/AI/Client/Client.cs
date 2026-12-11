@@ -16,7 +16,7 @@ namespace TcpAiClient
 
 
         string hostname = "127.0.0.1";
-        int port = 4343;
+        int port = 7000;
 
         private TcpClient _client;
 
@@ -28,10 +28,15 @@ namespace TcpAiClient
 
 
         public bool IsConnected => _client != null && _client.Connected && _writer != null;
-        private async void Start()
-        {
-            await ConnectAsync();
 
+
+        public string getHostname()
+        {
+            return this.hostname;
+        }
+        public int getPort()
+        {
+            return this.port;
         }
 
         private void OnDestroy()
@@ -46,7 +51,7 @@ namespace TcpAiClient
 
 
 
-        private async Task ConnectAsync()
+        public async Task ConnectAsync(string hostname, int port)
         {
             try
             {

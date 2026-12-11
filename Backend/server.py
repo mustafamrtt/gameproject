@@ -12,6 +12,8 @@ tcp_socket.bind(server_address)
 
 tcp_socket.listen(1)
 
+print("SERVER_READY",flush=True)
+
 
 
 parser = argparse.ArgumentParser()

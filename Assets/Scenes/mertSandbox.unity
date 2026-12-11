@@ -119,6 +119,52 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &332646763
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 332646765}
+  - component: {fileID: 332646764}
+  m_Layer: 0
+  m_Name: SimulationManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &332646764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332646763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fd81d501c48e2248942160168a2ccd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimulationManager
+  _agent: {fileID: 1799569562}
+  client: {fileID: 1093991159}
+--- !u!4 &332646765
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332646763}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.78491, y: 0, z: 73.01128}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &464824220
 GameObject:
   m_ObjectHideFlags: 0
@@ -257,6 +303,7 @@ GameObject:
   - component: {fileID: 936054002}
   - component: {fileID: 936054001}
   - component: {fileID: 936054000}
+  - component: {fileID: 936054003}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -338,6 +385,122 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &936054003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936053999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!1001 &1027455319
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -19.78491
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 73.01128
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8018278
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.5975552
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -73.39
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003207228723769430, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3782315354755755945, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: _carController
+      value: 
+      objectReference: {fileID: 1027455320}
+    - target: {fileID: 7146478848026358747, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+      propertyPath: m_Name
+      value: KartClassic_Agent
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+--- !u!114 &1027455320 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8149147095049010671, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+  m_PrefabInstance: {fileID: 1027455319}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 290161c45a812344f863adddff2da7b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarController
 --- !u!1 &1093991158
 GameObject:
   m_ObjectHideFlags: 0
@@ -382,6 +545,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1135844214
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1135844216}
+  - component: {fileID: 1135844215}
+  m_Layer: 0
+  m_Name: PythonServerLauncher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1135844215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135844214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4995054de2dd484468dfe53b3a1c850f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PythonServerLauncher
+  pythonPath: C:\Users\Lenovo\gameproject\Assets\StreamingAssets\Backend
+  startupTimeoutSeconds: 20
+  _client: {fileID: 1093991159}
+--- !u!4 &1135844216
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135844214}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.78491, y: 0, z: 73.01128}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1799569562 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3782315354755755945, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
+  m_PrefabInstance: {fileID: 1027455319}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 994f69b21b9df9841968794c83b305f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -389,3 +610,6 @@ SceneRoots:
   - {fileID: 936054002}
   - {fileID: 464824223}
   - {fileID: 1093991160}
+  - {fileID: 1135844216}
+  - {fileID: 332646765}
+  - {fileID: 1027455319}
