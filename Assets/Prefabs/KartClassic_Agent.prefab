@@ -63,6 +63,37 @@ Transform:
   - {fileID: 6605626362318891183}
   m_Father: {fileID: 9046602640498761489}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &246393986981849387
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6037301879608619799}
+  m_Layer: 2
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6037301879608619799
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246393986981849387}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3003207228723769430}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &341496619020390541
 GameObject:
   m_ObjectHideFlags: 0
@@ -2984,6 +3015,7 @@ Transform:
   - {fileID: 4940739862343280395}
   - {fileID: 116058072483944761}
   - {fileID: 6555600839678112507}
+  - {fileID: 6037301879608619799}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -73.39, z: 0}
 --- !u!54 &2231373613682355348
@@ -3033,6 +3065,14 @@ MonoBehaviour:
   _maxMotorTorque: 1200
   _maxBrakeTorque: 2500
   _laserPrefab: {fileID: 5344008762231834040, guid: 71d9573b0bc7b404a8a3278770c29eb0, type: 3}
+  _bombPrefab: {fileID: 1182191288855855743, guid: 3b31e29cd78412548b0f57951d4da06e, type: 3}
+  _oilPrefab: {fileID: 1712743611624204193, guid: bd51d150223bd5640a999e100be66efa, type: 3}
+  _skillContainer: {fileID: 0}
+  _firePoint: {fileID: 6037301879608619799}
+  _bombHeight: 2
+  _fireWidth: 2
+  _laserInterval: 1
+  _scanRadius: 50
 --- !u!114 &7950463175396342372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3095,6 +3135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 994f69b21b9df9841968794c83b305f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
+  _carController: {fileID: 8149147095049010671}
   _rayLength: 2
   _scanLength: 5
 --- !u!114 &2928400797294721731

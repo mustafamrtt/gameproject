@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,6 @@ public class PlayerController : MonoBehaviour
     private Rigidbody _rb;
     private PlayerInput _input;
     private InputAction _moveAction, _fireAction, _throwAction, _dropAction;
-
     private void Awake()
     {
         _input = GetComponent<PlayerInput>();

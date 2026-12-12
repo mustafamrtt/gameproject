@@ -3,8 +3,14 @@ using UnityEngine;
 
 public class OilController : MonoBehaviour
 {
+    [SerializeField] private float _duration = 5.0f;
     [SerializeField] private float _spinDuration = 1.2f;
     private bool _isSpinning;
+    
+    private void Start()
+    {
+        StartCoroutine(ExistanceRoutine());
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -37,5 +43,11 @@ public class OilController : MonoBehaviour
         }
 
         _isSpinning = false;
+    }
+    
+    private IEnumerator ExistanceRoutine()
+    {
+        yield return new WaitForSeconds(_duration);
+        Destroy(gameObject);
     }
 }
