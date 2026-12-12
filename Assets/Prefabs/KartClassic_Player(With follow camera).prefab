@@ -1154,6 +1154,14 @@ MonoBehaviour:
   _maxSteerAngle: 30
   _maxMotorTorque: 1200
   _maxBrakeTorque: 2500
+  _laserPrefab: {fileID: 5344008762231834040, guid: 71d9573b0bc7b404a8a3278770c29eb0, type: 3}
+  _bombPrefab: {fileID: 1182191288855855743, guid: 3b31e29cd78412548b0f57951d4da06e, type: 3}
+  _oilPrefab: {fileID: 1712743611624204193, guid: bd51d150223bd5640a999e100be66efa, type: 3}
+  _firePoint: {x: 0, y: 0, z: 1}
+  _bombHeight: 2
+  _fireWidth: 0.5
+  _laserInterval: 1
+  _scanRadius: 50
 --- !u!114 &5831008812114592367
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CarController : MonoBehaviour
@@ -12,9 +13,12 @@ public class CarController : MonoBehaviour
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
+        GameObject container = GameObject.Find("SkillContainer");
+        if (container != null)
+            _skillContainer = container.transform;
     }
 
-#region Movement
+    #region Movement
     public void Steer(float steerInput)
     {
         float speedFactor = Mathf.Clamp01(2f / Mathf.Max(_rb.linearVelocity.magnitude, 0.1f));
@@ -45,33 +49,62 @@ public class CarController : MonoBehaviour
         _rearL.brakeTorque = torque;
         _rearR.brakeTorque = torque;
     }
-#endregion
+    #endregion
 
-#region Skills
+    #region Skills
     [SerializeField] private GameObject _laserPrefab, _bombPrefab, _oilPrefab;
-    [SerializeField] private Transform _laserContainer, _bombContainer, _oilContainer;
+    private Transform _skillContainer;
 
-    [SerializeField] private Transform _firePoint;
+    [SerializeField] private Vector3 _firePoint = new Vector3(0f, 0f, 1f);
     [SerializeField] private float _bombHeight = 2.0f;
     [SerializeField] private float _fireWidth = 2.0f;
 
     #region cooldown
-    private bool _canLaser => Time.time > _fireTime + _laserCooldown;
-    private bool _canBomb => Time.time > _bombTime + _bombCooldown;
-    private bool _canOil => Time.time > _oilTime + _oilCooldown;
-    private float _fireTime; private float _bombTime; private float _oilTime;
-    [SerializeField] float _laserCooldown = 1.0f, _bombCooldown = 5.0f,  _oilCooldown = 5.0f;
-    [SerializeField] float _scanRadius = 50.0f;
+    private bool _overLaserInterval => Time.time > _fireTime + _laserInterval;
+    private float _fireTime;
+    [SerializeField] float _laserInterval = 1.0f;
     #endregion
+
+    private int _laserCharges = 5, _currentCharges = 5;
+    [SerializeField] float _scanRadius = 50.0f;
+
+    private readonly Dictionary<string, bool> _skills = new()
+    {
+        { "Laser", false },
+        { "Bomb", false },
+        { "Oil", false }
+    };
+
+    public bool HasAnySkill => _skills.ContainsValue(true);
+
+    public bool TryAcquireSkill(string skillName)
+    {
+        if (!_skills.ContainsKey(skillName))
+        {
+            Debug.LogWarning($"Geçersiz skill adı: '{skillName}'");
+            return false;
+        }
+
+        _skills["Laser"] = false;
+        _skills["Bomb"] = false;
+        _skills["Oil"] = false;
+
+        _skills[skillName] = true;
+        _currentCharges = skillName == "Laser" ? _laserCharges : 0;
+
+        return true;
+    }
 
     public void FireLaser()
     {
-        if (!_canLaser) return;
+        if (!_overLaserInterval || !_skills["Laser"]) return;
+
+        Vector3 fireOrigin = transform.position + transform.rotation * _firePoint;
 
         for (int i = -1; i <= 1; i += 2)
         {
-            Transform laser = Instantiate(_laserPrefab, _laserContainer).transform;
-            laser.position = _firePoint.position + transform.right * (i * _fireWidth);
+            Transform laser = Instantiate(_laserPrefab, _skillContainer).transform;
+            laser.position = fireOrigin + transform.right * (i * _fireWidth);
             laser.rotation = Quaternion.Euler(
                 laser.eulerAngles.x,
                 transform.eulerAngles.y,
@@ -81,31 +114,37 @@ public class CarController : MonoBehaviour
         }
 
         _fireTime = Time.time;
+        _currentCharges--;
+
+        if (_currentCharges <= 0)
+        {
+            _skills["Laser"] = false;
+        }
     }
+
     public void ThrowBomb()
     {
-        if (!_canBomb) return;
+        if (!_skills["Bomb"]) return;
 
         Transform target = Scan();
         if (!target) return;
 
-        Transform bomb = Instantiate(_bombPrefab, _bombContainer).transform;
+        Transform bomb = Instantiate(_bombPrefab, _skillContainer).transform;
         bomb.position = transform.position + transform.up * _bombHeight;
 
         BombController controller = bomb.GetComponent<BombController>();
         controller.target = target;
         controller.projectiledFrom = gameObject;
-
-        _bombTime = Time.time;
+        _skills["Bomb"] = false;
     }
-    
+
     public void DropOil()
     {
-        if(!_canOil) return;
-        
-        Transform oil = Instantiate(_oilPrefab, _oilContainer).transform;
-        oil.position = transform.position - transform.forward*2.0f;
-        _oilTime = Time.time;
+        if (!_skills["Oil"]) return;
+
+        Transform oil = Instantiate(_oilPrefab, _skillContainer).transform;
+        oil.position = transform.position - transform.forward * 2.0f;
+        _skills["Oil"] = false;
     }
 
     private Transform Scan()
@@ -131,7 +170,5 @@ public class CarController : MonoBehaviour
         return target;
     }
 
-
     #endregion
-
 }

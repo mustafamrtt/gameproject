@@ -68,7 +68,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 62b39f259c94e6d44bb2648a7b72d7a3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -125,4 +125,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92fac83b56f91a541a35aa2909519339, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OilController
+  _duration: 5
   _spinDuration: 1.2
