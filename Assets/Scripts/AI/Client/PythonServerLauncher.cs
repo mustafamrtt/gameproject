@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using NUnit.Framework.Internal;
 using TcpAiClient;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -18,12 +17,12 @@ public class PythonServerLauncher : MonoBehaviour
     private Process _pythonProcess;
 
 
-    public void Start()
+    private async void Start()
     {
-        StartServerAndConnect("test", "trained");
+        await StartServerAndConnect(ServerConfig.SelectedMode, ServerConfig.SelectedModel);
     }
     // GUI butonlarından veya Start() içinden çağırabilirsin
-    public async void StartServerAndConnect(string mode, string model)
+    public async Task StartServerAndConnect(string mode, string model)
     {
         bool isReady = await StartServerAsync(mode, model);
 
