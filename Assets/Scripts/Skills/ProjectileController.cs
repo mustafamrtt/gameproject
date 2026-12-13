@@ -7,6 +7,7 @@ public class ProjectileController : MonoBehaviour
     [SerializeField] protected float _destroyRadius;
     protected Vector3 _initialPosition;
     [SerializeField] protected float _force = 250.0f;
+    protected bool _withAudio = false;
     
     public GameObject projectiledFrom;
     protected void Start()
@@ -44,7 +45,11 @@ public class ProjectileController : MonoBehaviour
 
         if (targetRb.TryGetComponent<CarController>(out _))
         {
-            if (Hit(_force, other)) Destroy(gameObject);
+            if (Hit(_force, other))
+            {
+                if(_withAudio) Audio.Skill.Instance.PlayBomb(transform.position);
+                Destroy(gameObject);
+            }
         }
     }
 }
