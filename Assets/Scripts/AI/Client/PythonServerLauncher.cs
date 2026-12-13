@@ -80,7 +80,13 @@ public class PythonServerLauncher : MonoBehaviour
         // Python hatalarını Unity Console'a yaz
         _pythonProcess.ErrorDataReceived += (sender, e) =>
         {
-            if (!string.IsNullOrEmpty(e.Data))
+            if (string.IsNullOrEmpty(e.Data)) return;
+
+            if (e.Data.Contains("UserWarning") || e.Data.Contains("_conversion_method_template"))
+            {
+                Debug.LogWarning($"[Python Warning] {e.Data}");
+            }
+            else
             {
                 Debug.LogError($"[Python Error] {e.Data}");
             }
