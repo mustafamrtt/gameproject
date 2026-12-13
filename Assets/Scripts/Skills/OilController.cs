@@ -30,6 +30,8 @@ public class OilController : MonoBehaviour
         Vector3 startEuler = targetRb.rotation.eulerAngles;
         float spinDirection = Random.value > 0.5f ? 360f : -360f;
 
+        Audio.Skill.Instance.PlayOilTrigger(transform.position);
+
         while (elapsed < duration)
         {
             elapsed += Time.fixedDeltaTime;

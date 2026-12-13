@@ -704,7 +704,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 6469365671203522939, guid: edead25f3c625054a8e8fc7a2af58975, type: 3}
+  - {fileID: 2100000, guid: a8f73d0b450a3e646b243154e6d47820, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -994,6 +994,70 @@ Transform:
   - {fileID: 2050011935}
   - {fileID: 865332298}
   - {fileID: 1619843691}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1507343056
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1507343058}
+  - component: {fileID: 1507343057}
+  m_Layer: 0
+  m_Name: Audio Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1507343057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1507343056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417538e3d0e49bb4e90a7e8b5a8193cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Audio.Skill
+  _laserClips:
+  - {fileID: 8300000, guid: e0652f73822fd8943b836c94f80b09fb, type: 3}
+  - {fileID: 8300000, guid: 0dfa27075dc4d2147980928dbf59446d, type: 3}
+  - {fileID: 8300000, guid: 1ef4b5e2358c8a04183e60ced56c8917, type: 3}
+  - {fileID: 8300000, guid: 574a07ba2266a6043bda33908f41b504, type: 3}
+  - {fileID: 8300000, guid: 808074676e67c6c4d8cd6298f79efa65, type: 3}
+  - {fileID: 8300000, guid: bb2660c231a8113498f04abe7c3e9363, type: 3}
+  _bombClips:
+  - {fileID: 8300000, guid: 6753e874edf6eda49863a551c5b9c3f4, type: 3}
+  - {fileID: 8300000, guid: 6a942921caefbc945bc6709d0d8af6f6, type: 3}
+  - {fileID: 8300000, guid: 7bcd1c7ab1c05de46a47772d60021edb, type: 3}
+  - {fileID: 8300000, guid: 4597288145bb4e546974f414ce176876, type: 3}
+  _oilProjClip: {fileID: 8300000, guid: eb491e10ed88ad044bc3f99a99ab208b, type: 3}
+  _oilTriggerClips:
+  - {fileID: 8300000, guid: 98eeee72991f0a545a76812fc7bfd774, type: 3}
+  - {fileID: 8300000, guid: 30681a882c3eef647b6ad66e61923800, type: 3}
+  - {fileID: 8300000, guid: c32ae7a105af3464592db87785247aa2, type: 3}
+  _volume: 0.8
+  _minDistance: 3
+  _maxDistance: 35
+--- !u!4 &1507343058
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1507343056}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1619843690
@@ -1456,3 +1520,4 @@ SceneRoots:
   - {fileID: 1835865046}
   - {fileID: 132415040}
   - {fileID: 2060422164}
+  - {fileID: 1507343058}
