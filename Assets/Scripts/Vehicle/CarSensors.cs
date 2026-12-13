@@ -21,6 +21,10 @@ public class CarSensors : MonoBehaviour
     {
         _edgeStates = new float[_sensors.Length];
         _rb = GetComponent<Rigidbody>();
+        if (_trackSpline == null)
+        {
+            _trackSpline = FindFirstObjectByType<SplineContainer>();
+        }
     }
 
     // [0: NO SIGHT], [1: COLLISION]
@@ -33,11 +37,14 @@ public class CarSensors : MonoBehaviour
 
             if (Physics.Raycast(origin, dir, out RaycastHit hit, maxDistance, _edgeLayer))
             {
-                Vector3 localHit = _trackSpline.transform.InverseTransformPoint(hit.point);
-                SplineUtility.GetNearestPoint(_trackSpline.Spline, localHit, out float3 nearestLocal, out _);
-                Vector3 nearestWorld = _trackSpline.transform.TransformPoint(nearestLocal);
-
-                float sign = Vector3.Dot(hit.normal, nearestWorld - hit.point) >= 0f ? 1f : -1f;
+                float sign = 1f;
+                if (_trackSpline != null)
+                {
+                    Vector3 localHit = _trackSpline.transform.InverseTransformPoint(hit.point);
+                    SplineUtility.GetNearestPoint(_trackSpline.Spline, localHit, out float3 nearestLocal, out _);
+                    Vector3 nearestWorld = _trackSpline.transform.TransformPoint(nearestLocal);
+                    sign = Vector3.Dot(hit.normal, nearestWorld - hit.point) >= 0f ? 1f : -1f;
+                }
                 _edgeStates[i] = sign * (1f - (hit.distance / maxDistance));
 
                 Debug.DrawRay(origin, dir * hit.distance, sign > 0f ? Color.red : Color.yellow);
@@ -76,9 +83,16 @@ public class CarSensors : MonoBehaviour
         Vector3 bestDelta = Vector3.zero;
         bool found = false;
 
+        if (GameManager.Instance == null || GameManager.Instance.Vehicles == null)
+        {
+            _nearestDelta[0] = 0f;
+            _nearestDelta[1] = 1f;
+            return _nearestDelta;
+        }
+
         foreach (Transform v in GameManager.Instance.Vehicles)
         {
-            if (v == transform) continue;
+            if (v == null || v == transform) continue;
 
             Vector3 delta = v.position - transform.position;
             float sqrMag = delta.sqrMagnitude;

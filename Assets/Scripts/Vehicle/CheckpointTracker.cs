@@ -41,6 +41,12 @@ public class CheckpointTracker : MonoBehaviour
         return cp;
     }
 
+    public void ResetTracker()
+    {
+        _currentCheckpointIndex = 0;
+        _currentLap = 0;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         var list = GameManager.Instance.Checkpoints;

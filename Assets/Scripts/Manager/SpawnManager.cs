@@ -8,6 +8,7 @@ public class SpawnManager : MonoBehaviour
 {
     [Header("Spline & Vehicles")]
     [SerializeField] private SplineContainer _splineContainer;
+    [SerializeField] private SimulationManager _simulationManager;
     [SerializeField] private GameObject _playerPrefab;
     [SerializeField] private GameObject _agentPrefab;
     [SerializeField, Min(0)] private int _agentCount = 10;
@@ -95,6 +96,7 @@ public class SpawnManager : MonoBehaviour
         if (splineLength <= 0.001f) return;
 
         float halfSpan = (_gridColumns - 1) * 0.5f * _columnOffset;
+        var spawnedAgents = new List<CarAIAgent>(_agentCount);
 
         for (int i = 0; i < vehiclesToSpawn.Count; i++)
         {
@@ -117,8 +119,25 @@ public class SpawnManager : MonoBehaviour
             float colPos = -halfSpan + col * _columnOffset;
             Vector3 spawnPos = splinePos + sideAxis * (_carLateralOffset + colPos) + Vector3.up * _carSpawnHeight;
 
-            Instantiate(vehiclesToSpawn[i], spawnPos, rot);
+            GameObject spawned = Instantiate(vehiclesToSpawn[i], spawnPos, rot);
+            CarAIAgent agent = spawned.GetComponentInChildren<CarAIAgent>();
+            if (agent != null)
+            {
+                spawnedAgents.Add(agent);
+            }
         }
+
+        if (_simulationManager == null)
+        {
+            _simulationManager = FindFirstObjectByType<SimulationManager>();
+        }
+
+        if (_simulationManager != null && spawnedAgents.Count > 0)
+        {
+            _simulationManager.RegisterAgents(spawnedAgents);
+        }
+
+        GameManager.Instance?.LoadVehicles();
     }
 
     private void SpawnAllSkills()

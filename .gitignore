@@ -66,6 +66,7 @@ ExportedObj/
 *.mdb
 *.opendb
 *.VC.db
+*.pth
 
 # Unity3D generated meta files
 *.pidb.meta
@@ -85,8 +86,6 @@ mono_crash.*
 *.unitypackage.meta
 *.app
 
-.venv/
- __pycache__/
 
 # Crashlytics generated file
 crashlytics-build.properties
@@ -115,3 +114,21 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+
+# --- PyInstaller ---
+build/
+dist/
+
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+*.spec
+Assets/StreamingAssets/Backend/server.exe
+Assets/StreamingAssets/Backend/server.exe.meta
+Assets/StreamingAssets/Backend/_internal/
+Assets/StreamingAssets/Backend/_internal.meta
