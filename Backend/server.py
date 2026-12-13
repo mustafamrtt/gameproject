@@ -12,7 +12,6 @@ tcp_socket.bind(server_address)
 
 tcp_socket.listen(1)
 
-print("SERVER_READY",flush=True)
 
 
 
@@ -41,7 +40,9 @@ if args.mode == "test":
     select_model(args.model)
 else:
     from training import train_model
+    select_model(args.model)
 
+print("SERVER_READY", flush = True)
 
 while True:
     
