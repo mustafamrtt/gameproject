@@ -115,4 +115,38 @@ public class CarSensors : MonoBehaviour
         _nearestDelta[1] = Mathf.Clamp(Vector3.Dot(bestDelta, transform.forward) / maxRange, -1f, 1f);
         return _nearestDelta;
     }
+    public float[] NearestTargetDeltaState(float scanLength, LayerMask targetLayer)
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, scanLength, targetLayer, QueryTriggerInteraction.Collide);
+
+        float minDistSq = scanLength * scanLength;
+        Vector3 closestLocal = Vector3.zero;
+        bool found = false;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i];
+            if (col == null || !col.gameObject.activeInHierarchy) continue;
+
+            Vector3 delta = col.bounds.center - transform.position;
+            delta.y = 0f;
+
+            float distSq = delta.sqrMagnitude;
+            if (distSq < minDistSq)
+            {
+                minDistSq = distSq;
+                closestLocal = transform.InverseTransformDirection(delta);
+                found = true;
+            }
+        }
+
+        if (!found)
+            return new float[] { 0f, 0f };
+
+        return new float[]
+        {
+            Mathf.Clamp(closestLocal.x / scanLength, -1f, 1f),
+            Mathf.Clamp(closestLocal.z / scanLength, -1f, 1f)
+        };
+    }
 }

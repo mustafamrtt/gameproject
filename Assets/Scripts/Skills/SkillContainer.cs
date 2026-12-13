@@ -23,6 +23,7 @@ public class SkillContainer : MonoBehaviour
         CarController controller = other.GetComponentInParent<CarController>();
         if (controller != null && controller.TryAcquireSkill(_skillName))
         {
+            other.GetComponentInParent<CarAIAgent>()?.NotifySkillCollected();
             _collected = true;
             OnCollected?.Invoke();
             Destroy(gameObject);
