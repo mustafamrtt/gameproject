@@ -1,74 +1,84 @@
 import os
-from torch import optim,nn
+from torch import optim, nn
 import torch
 from dqn import DQN
 from experience import ReplayMemory
-import random 
+import random
 import math
 import json
-
-
 
 
 BATCH_SIZE = 128
 GAMMA = 0.99
 EPS_START = 0.9
 EPS_END = 0.01
-EPS_DECAY = 2500
+EPS_DECAY = 50000
 TAU = 0.005
 LR = 3e-4
 
+MODEL_PATH = "trained.pth"
+CHECKPOINT_PATH = "checkpoint.pth"
+
 n_actions = 10
-
-
-
 n_observations = 16
 
-policy_net = DQN(n_observations,n_actions)
-target_net = DQN(n_observations,n_actions)
-
+policy_net = DQN(n_observations, n_actions)
+target_net = DQN(n_observations, n_actions)
 
 target_net.load_state_dict(policy_net.state_dict())
 target_net.eval()
 
-optimizer = optim.AdamW(policy_net.parameters(),lr=LR,amsgrad=True)
-memory  = ReplayMemory(10000)
+optimizer = optim.AdamW(policy_net.parameters(), lr=LR, amsgrad=True)
+memory = ReplayMemory(10000)
 steps_done = 0
 last_save_step = 0
 
+
 def select_model(model_type):
+    global steps_done, last_save_step
+
     if model_type == "trained":
-        if os.path.exists("trained.pth"):
-            policy_net.load_state_dict(torch.load("trained.pth", weights_only=True))
+        if os.path.exists(CHECKPOINT_PATH):
+            checkpoint = torch.load(CHECKPOINT_PATH, weights_only=True)
+            policy_net.load_state_dict(checkpoint["policy_net"])
             target_net.load_state_dict(policy_net.state_dict())
             target_net.eval()
-            print("trained.pth is ready")
+            optimizer.load_state_dict(checkpoint["optimizer"])
+            steps_done = checkpoint.get("steps_done", 0)
+            last_save_step = steps_done
+            print(f"checkpoint.pth yüklendi (steps_done={steps_done})", flush=True)
+        elif os.path.exists(MODEL_PATH):
+            policy_net.load_state_dict(torch.load(MODEL_PATH, weights_only=True))
+            target_net.load_state_dict(policy_net.state_dict())
+            target_net.eval()
+            print("trained.pth yüklendi (checkpoint.pth yok, steps_done=0)", flush=True)
         else:
-            print("Uyarı: trained.pth bulunamadı, untrained olarak devam ediliyor.")
+            print("Uyarı: checkpoint.pth ve trained.pth bulunamadı, untrained olarak devam ediliyor.", flush=True)
     else:
-        print("Untrained model ile başlatılıyor.")
-
+        print("Untrained model ile başlatılıyor.", flush=True)
 
 
 def select_action(state):
     global steps_done
     sample = random.random()
-    eps_threshold = EPS_END + (EPS_START - EPS_END)* \
-        math.exp(-1. *steps_done / EPS_DECAY)
-    steps_done+= 1
+    eps_threshold = EPS_END + (EPS_START - EPS_END) * \
+        math.exp(-1. * steps_done / EPS_DECAY)
+    steps_done += 1
     if sample > eps_threshold:
         with torch.no_grad():
-            return policy_net(state).max(1).indices.view(1,1)
+            return policy_net(state).max(1).indices.view(1, 1)
     else:
-       return torch.tensor([[random.randrange(n_actions)]], dtype=torch.long)
+        return torch.tensor([[random.randrange(n_actions)]], dtype=torch.long)
+
 
 episode_duration = []
+
 
 def optimize_model():
     if len(memory) < BATCH_SIZE:
         return
     transition = memory.sample(BATCH_SIZE)
-    
+
     obs_batch, action_batch, reward_batch, next_obs_batch, done_batch = zip(*transition)
 
     state_batch = torch.tensor(obs_batch, dtype=torch.float32)               # [BATCH_SIZE, 16]
@@ -77,28 +87,36 @@ def optimize_model():
     next_state_batch = torch.tensor(next_obs_batch, dtype=torch.float32)     # [BATCH_SIZE, 16]
     done_batch = torch.tensor(done_batch, dtype=torch.float32)               # [BATCH_SIZE] (True->1.0, False->0.0)
 
-    state_action_values = policy_net(state_batch).gather(1,action_batch)
+    state_action_values = policy_net(state_batch).gather(1, action_batch)
 
     with torch.no_grad():
         next_state_values = target_net(next_state_batch).max(1).values
 
-    expected_state_action_values  = reward_batch + (GAMMA * next_state_values * (1.0 - done_batch))
+    expected_state_action_values = reward_batch + (GAMMA * next_state_values * (1.0 - done_batch))
 
     criterion = nn.SmoothL1Loss()
 
-    loss = criterion(state_action_values,expected_state_action_values.unsqueeze(1))
+    loss = criterion(state_action_values, expected_state_action_values.unsqueeze(1))
 
     optimizer.zero_grad()
 
     loss.backward()
 
-    torch.nn.utils.clip_grad_value_(policy_net.parameters(),100)
+    torch.nn.utils.clip_grad_value_(policy_net.parameters(), 100)
 
     optimizer.step()
 
     global last_save_step
-    if steps_done - last_save_step >= 1000:
-        torch.save(policy_net.state_dict(), "trained.pth")
+    if steps_done - last_save_step >= 1002:
+        torch.save(policy_net.state_dict(), MODEL_PATH)
+        torch.save(
+            {
+                "policy_net": policy_net.state_dict(),
+                "optimizer": optimizer.state_dict(),
+                "steps_done": steps_done,
+            },
+            CHECKPOINT_PATH,
+        )
         last_save_step = steps_done
 
 
