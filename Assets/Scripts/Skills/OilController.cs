@@ -19,6 +19,7 @@ public class OilController : MonoBehaviour
         Rigidbody rb = other.attachedRigidbody;
         if (rb != null && rb.TryGetComponent<CarController>(out _))
         {
+            other.GetComponentInParent<CarAIAgent>()?.NotifyOilHit();
             StartCoroutine(SpinRoutine(rb, _spinDuration));
         }
     }

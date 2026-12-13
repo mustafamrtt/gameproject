@@ -1,40 +1,44 @@
 using TcpAiClient;
 using UnityEngine;
 
-
-
 /*
- * STATE VECTOR (Length: 16)
- * ---------------------------------------------------------
- * [0..6] : Edge Raycasts (Clockwise) | 0.0: NO SIGHT, 1.0: COLLISION
- * [7]    : Normalized Forward Speed  | 0.0: Stopped,  1.0: Max Speed (-1.0 if reversing)
- * [8]    : Off-Track Wheel Ratio     | 0.0: All on track, 1.0: All 4 wheels off-track (count / 4f)
+- STATE VECTOR (Length: 20)
+- ---------------------------------------------------------
+- [0..6] : Edge Raycasts (Clockwise)   | 0.0: NO SIGHT, 1.0: COLLISION
+- [7]    : Normalized Forward Speed    | 0.0: Stopped,  1.0: Max Speed (-1.0 if reversing)
+- [8]    : Off-Track Wheel Ratio       | 0.0: All on track, 1.0: All 4 wheels off-track (count / 4f)
  *
- * [9]    : Nearest Opponent Rel. X   | -1.0: Left,   +1.0: Right
- * [10]   : Nearest Opponent Rel. Z   | -1.0: Behind, +1.0: Ahead
- * [11]   : Nearest Checkpoint Rel. X | -1.0: Far Left, +1.0: Far Right, 0.0: Trigger
- * [12]   : Nearest Checkpoint Rel. Z | -1.0: Far Left, +1.0: Far Right, 0.0: Trigger
+- [9]    : Nearest Opponent Rel. X     | -1.0: Left,   +1.0: Right
+- [10]   : Nearest Opponent Rel. Z     | -1.0: Behind, +1.0: Ahead
+- [11]   : Nearest Checkpoint Rel. X   | -1.0: Far Left, +1.0: Far Right, 0.0: Trigger
+- [12]   : Nearest Checkpoint Rel. Z   | -1.0: Far Left, +1.0: Far Right, 0.0: Trigger
  *
- * [13]   : Laser Skill Ready         | 0.0: Not Ready, 1.0: Ready
- * [14]   : Bomb Skill Ready          | 0.0: Not Ready, 1.0: Ready
- * [15]   : Oil Skill Ready           | 0.0: Not Ready, 1.0: Ready
+- [13]   : Laser Skill Ready           | 0.0: Not Ready, 1.0: Ready
+- [14]   : Bomb Skill Ready            | 0.0: Not Ready, 1.0: Ready
+- [15]   : Oil Skill Ready             | 0.0: Not Ready, 1.0: Ready
+ *
+- [16]   : Nearest Pickup Rel. X       | -1.0: Left,   +1.0: Right (0.0 if holding skill)
+- [17]   : Nearest Pickup Rel. Z       | -1.0: Behind, +1.0: Ahead (0.0 if holding skill)
+- [18]   : Nearest Oil Hazard Rel. X   | -1.0: Left,   +1.0: Right
+- [19]   : Nearest Oil Hazard Rel. Z   | -1.0: Behind, +1.0: Ahead
  */
 public class CarAIAgent : MonoBehaviour
 {
     private CarSensors _carSensors;
-
     public CarController _carController;
-
     private CheckpointTracker _checkpointTracker;
     private Rigidbody _rb;
 
     [SerializeField] private float _rayLength = 2.0f;
     [SerializeField] private float _scanLength = 5.0f;
     [SerializeField] private float _checkpointTimeout = 10f;
+    [SerializeField] private LayerMask _pickupLayer;
+    [SerializeField] private LayerMask _oilHazardLayer;
 
-    private float[] _states; public float[] States => _states;
-    private int _statesLength = 16;
-    private float _pendingReward = 0f; // Ödül havuzu
+    private float[] _states;
+    public float[] States => _states;
+    private int _statesLength = 20;
+    private float _pendingReward = 0f;
     private float _timeSinceLastCheckpoint = 0f;
 
     private Vector3 _startPosition;
@@ -76,7 +80,7 @@ public class CarAIAgent : MonoBehaviour
         _states[8] = _carSensors.OffTrackWheelState();
 
         float[] nearest = _carSensors.NearestVehicleDeltaState(_scanLength);
-        _states[9] = nearest[0]; // Rel. X (-1: Sol, +1: Sağ)
+        _states[9] = nearest[0];  // Rel. X (-1: Sol, +1: Sağ)
         _states[10] = nearest[1]; // Rel. Z (-1: Arka, +1: Ön)
 
         if (_checkpointTracker != null)
@@ -94,6 +98,24 @@ public class CarAIAgent : MonoBehaviour
         _states[13] = (_carController != null && _carController.IsLaserReady) ? 1.0f : 0.0f;
         _states[14] = (_carController != null && _carController.IsBombReady) ? 1.0f : 0.0f;
         _states[15] = (_carController != null && _carController.IsOilReady) ? 1.0f : 0.0f;
+
+        bool hasAnySkill = _states[13] > 0.5f || _states[14] > 0.5f || _states[15] > 0.5f;
+
+        if (!hasAnySkill)
+        {
+            float[] nearestPickup = _carSensors.NearestTargetDeltaState(_scanLength, _pickupLayer);
+            _states[16] = nearestPickup[0];
+            _states[17] = nearestPickup[1];
+        }
+        else
+        {
+            _states[16] = 0f;
+            _states[17] = 0f;
+        }
+
+        float[] nearestOil = _carSensors.NearestTargetDeltaState(_scanLength, _oilHazardLayer);
+        _states[18] = nearestOil[0];
+        _states[19] = nearestOil[1];
 
         CalculateStepReward();
     }
@@ -127,7 +149,16 @@ public class CarAIAgent : MonoBehaviour
         _timeSinceLastCheckpoint = 0f;
     }
 
-    // Modele aktarılacak ödül
+    public void NotifySkillCollected()
+    {
+        _pendingReward += 0.25f;
+    }
+
+    public void NotifyOilHit()
+    {
+        _pendingReward -= 0.4f;
+    }
+
     public float GetReward()
     {
         float reward = _pendingReward;
@@ -197,5 +228,4 @@ public class CarAIAgent : MonoBehaviour
         if (_checkpointTracker != null)
             _checkpointTracker.OnCheckpointPassed -= HandleCheckpointPassed;
     }
-
 }
