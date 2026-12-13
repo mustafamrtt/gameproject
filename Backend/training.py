@@ -27,9 +27,6 @@ n_observations = 13
 policy_net = DQN(n_observations,n_actions)
 target_net = DQN(n_observations,n_actions)
 
-if(os.path.exists("trained.pth")):
-    policy_net.load_state_dict(torch.load("trained.pth",weights_only=True))
-    print("trained.pth is ready")
 
 target_net.load_state_dict(policy_net.state_dict())
 target_net.eval()
@@ -37,6 +34,18 @@ target_net.eval()
 optimizer = optim.AdamW(policy_net.parameters(),lr=LR,amsgrad=True)
 memory  = ReplayMemory(10000)
 steps_done = 0
+
+def select_model(model_type):
+    if model_type == "trained":
+        if os.path.exists("trained.pth"):
+            policy_net.load_state_dict(torch.load("trained.pth", weights_only=True))
+            target_net.load_state_dict(policy_net.state_dict())
+            target_net.eval()
+            print("trained.pth is ready")
+        else:
+            print("Uyarı: trained.pth bulunamadı, untrained olarak devam ediliyor.")
+    else:
+        print("Untrained model ile başlatılıyor.")
 
 
 
