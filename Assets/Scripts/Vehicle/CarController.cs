@@ -76,6 +76,9 @@ public class CarController : MonoBehaviour
     };
 
     public bool HasAnySkill => _skills.ContainsValue(true);
+    public bool IsLaserReady => _skills["Laser"] && _overLaserInterval;
+    public bool IsBombReady => _skills["Bomb"];
+    public bool IsOilReady => _skills["Oil"];
 
     public bool TryAcquireSkill(string skillName)
     {
