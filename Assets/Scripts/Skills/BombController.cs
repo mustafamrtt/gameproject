@@ -3,6 +3,10 @@ using UnityEngine;
 public class BombController : ProjectileController
 {
     public Transform target;
+    private void Awake()
+    {
+        _withAudio = true;
+    }
     protected override void Move()
     {
         if(!target){ Destroy(gameObject); return; }

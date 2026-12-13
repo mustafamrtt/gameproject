@@ -116,6 +116,8 @@ public class CarController : MonoBehaviour
             laser.GetComponent<LaserController>().projectiledFrom = gameObject;
         }
 
+        Audio.Skill.Instance.PlayLaser(transform.position);
+
         _fireTime = Time.time;
         _currentCharges--;
 
@@ -147,6 +149,9 @@ public class CarController : MonoBehaviour
 
         Transform oil = Instantiate(_oilPrefab, _skillContainer).transform;
         oil.position = transform.position - transform.forward * 2.0f;
+
+        Audio.Skill.Instance.PlayOilDrop(transform.position);
+
         _skills["Oil"] = false;
     }
 

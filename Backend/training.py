@@ -18,12 +18,16 @@ LR = 3e-4
 
 MODEL_PATH = "trained.pth"
 CHECKPOINT_PATH = "checkpoint.pth"
+n_actions = 10
+
 
 n_actions = 10
 n_observations = 16
 
-policy_net = DQN(n_observations, n_actions)
-target_net = DQN(n_observations, n_actions)
+
+policy_net = DQN(n_observations,n_actions)
+target_net = DQN(n_observations,n_actions)
+
 
 target_net.load_state_dict(policy_net.state_dict())
 target_net.eval()
@@ -117,7 +121,7 @@ def optimize_model():
             },
             CHECKPOINT_PATH,
         )
-        last_save_step = steps_done
+ 
 
 
 ACTIONS = [
