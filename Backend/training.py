@@ -18,11 +18,11 @@ EPS_DECAY = 2500
 TAU = 0.005
 LR = 3e-4
 
-n_actions = 7
+n_actions = 10
 
 
 
-n_observations = 13
+n_observations = 16
 
 policy_net = DQN(n_observations,n_actions)
 target_net = DQN(n_observations,n_actions)
@@ -34,6 +34,7 @@ target_net.eval()
 optimizer = optim.AdamW(policy_net.parameters(),lr=LR,amsgrad=True)
 memory  = ReplayMemory(10000)
 steps_done = 0
+last_save_step = 0
 
 def select_model(model_type):
     if model_type == "trained":
@@ -70,10 +71,10 @@ def optimize_model():
     
     obs_batch, action_batch, reward_batch, next_obs_batch, done_batch = zip(*transition)
 
-    state_batch = torch.tensor(obs_batch, dtype=torch.float32)               # [BATCH_SIZE, 12]
+    state_batch = torch.tensor(obs_batch, dtype=torch.float32)               # [BATCH_SIZE, 16]
     action_batch = torch.tensor(action_batch, dtype=torch.long).unsqueeze(1) # [BATCH_SIZE, 1] -> gather() için
     reward_batch = torch.tensor(reward_batch, dtype=torch.float32)           # [BATCH_SIZE]
-    next_state_batch = torch.tensor(next_obs_batch, dtype=torch.float32)     # [BATCH_SIZE, 12]
+    next_state_batch = torch.tensor(next_obs_batch, dtype=torch.float32)     # [BATCH_SIZE, 16]
     done_batch = torch.tensor(done_batch, dtype=torch.float32)               # [BATCH_SIZE] (True->1.0, False->0.0)
 
     state_action_values = policy_net(state_batch).gather(1,action_batch)
@@ -95,42 +96,69 @@ def optimize_model():
 
     optimizer.step()
 
-    if(steps_done>0 and steps_done % 1000 == 0):
-        torch.save(policy_net.state_dict(),"trained.pth")
+    global last_save_step
+    if steps_done - last_save_step >= 1000:
+        torch.save(policy_net.state_dict(), "trained.pth")
+        last_save_step = steps_done
 
 
 ACTIONS = [
-    [0.0,1.0],
-    [-1.0,1.0],
-    [1.0,1.0],
-    [0.0,-1.0],
-    [0.0,0.0],
-    [-1.0,0.0],
-    [1.0,0.0]
+    [0.0, 1.0, 0],
+    [-1.0, 1.0, 0],
+    [1.0, 1.0, 0],
+    [0.0, -1.0, 0],
+    [0.0, 0.0, 0],
+    [-1.0, 0.0, 0],
+    [1.0, 0.0, 0],
+    [0.0, 1.0, 1],
+    [0.0, 1.0, 2],
+    [0.0, 1.0, 3],
 ]
 
-prev_obs = None
-prev_action_id = None
+prev_obs = {}
+prev_action_id = {}
 
 
 def train_model(message):
-
-    global prev_obs,prev_action_id
-
     if not message:
-        return
+        return None
 
     data = json.loads(message)
-    obs = data["obs"]
-    reward = float(data["reward"])
-    done = bool(data["done"])
-    if prev_obs is not None:
-        memory.push(prev_obs, prev_action_id, reward, obs, done)
+    agents = data.get("agents", [])
+    if not agents:
+        return (json.dumps({"actions": []}) + "\n").encode("utf-8")
 
-        # 2. Yeterli veri varsa 1 adım eğit
+    pushed_any = False
+    action_ids = []
+
+    for agent in agents:
+        agent_id = agent.get("agent_id", 0)
+        obs = agent["obs"]
+        reward = float(agent["reward"])
+        done = bool(agent["done"])
+
+        # 1. Önceki adım varsa ReplayMemory'ye ekle
+        if agent_id in prev_obs:
+            memory.push(prev_obs[agent_id], prev_action_id[agent_id], reward, obs, done)
+            pushed_any = True
+
+        # 2. Yeni gözlem için aksiyon seç
+        state_tensor = torch.tensor(obs, dtype=torch.float32).unsqueeze(0)
+        action_id = select_action(state_tensor).item()
+        action_ids.append(action_id)
+
+        # 3. Bölüm bittiyse (done) sadece bu ajanın önceki adımını sil
+        if done:
+            prev_obs.pop(agent_id, None)
+            prev_action_id.pop(agent_id, None)
+        else:
+            prev_obs[agent_id] = obs
+            prev_action_id[agent_id] = action_id
+
+    # 4. En az bir geçiş eklendiyse adım başına 1 kez eğit ve target_net'i yumuşak güncelle (TAU)
+    if pushed_any:
         optimize_model()
 
-        # 3. Target network'ü yumuşak güncelle (TAU)
         target_net_state_dict = target_net.state_dict()
         policy_net_state_dict = policy_net.state_dict()
         for key in policy_net_state_dict:
@@ -140,20 +168,7 @@ def train_model(message):
             )
         target_net.load_state_dict(target_net_state_dict)
 
-    # 4. Yeni gözlem için aksiyon seç
-    state_tensor = torch.tensor(obs, dtype=torch.float32).unsqueeze(0)
-    action_id = select_action(state_tensor).item()
-
-    # 5. Bölüm bittiyse (done) önceki adımı sıfırla ki yeni bölümle karışmasın
-    if done:
-        prev_obs = None
-        prev_action_id = None
-    else:
-        prev_obs = obs
-        prev_action_id = action_id
-
-    # 6. Seçilen action_id'yi [steer, accel] olarak Unity'ye gönder
-    return (json.dumps({"action": ACTIONS[action_id]}) + "\n").encode("utf-8")
-    
-
-
+    # 5. Tüm ajanların aksiyonlarını tek pakette Unity'ye gönder
+    return (
+        json.dumps({"actions": [{"action": ACTIONS[aid]} for aid in action_ids]}) + "\n"
+    ).encode("utf-8")
