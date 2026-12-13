@@ -3848,9 +3848,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d70d3b750663d27459c023724c6b99e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  modelDropdown: {fileID: 770372149}
-  modeDropdown: {fileID: 770372149}
-  startButton: {fileID: 1652596551}
+  _modelDropdown: {fileID: 0}
+  _modeDropdown: {fileID: 0}
 --- !u!1 &2130378928
 GameObject:
   m_ObjectHideFlags: 0
