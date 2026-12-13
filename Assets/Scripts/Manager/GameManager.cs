@@ -31,7 +31,7 @@ public class GameManager : MonoBehaviour
     {
         CollectCheckpoints();
     }
-    private void LoadVehicles()
+    public void LoadVehicles()
     {
         // CarController her vehicle için ortaktır.
         CarController[] controllers = FindObjectsByType<CarController>(FindObjectsSortMode.None);

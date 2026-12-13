@@ -39,7 +39,7 @@ if args.mode == "test":
     from inference import select_model,predict_action
     select_model(args.model)
 else:
-    from training import train_model
+    from training import train_model,select_model
     select_model(args.model)
 
 print("SERVER_READY", flush = True)
@@ -50,29 +50,27 @@ while True:
     connection, client = tcp_socket.accept()
     
     try:
-        print("Connected to Client: {}".format(client))
+        connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        print("Connected to Client: {}".format(client), flush=True)
         buffer = b""
         while True:
-            data = connection.recv(1024)
+            data = connection.recv(65536)
             if not data:
                 break
-            buffer+=data    
-            messages,buffer = buffer_parser(buffer)
+            buffer += data
+            messages, buffer = buffer_parser(buffer)
             for msg in messages:
-                msg  = msg.strip()
+                msg = msg.strip()
                 if not msg:
                     continue
-                if(args.mode == "test"):
+                if args.mode == "test":
                     response = predict_action(msg)
                     if response:
                         connection.sendall(response)
-                if(args.mode == "train"):
+                elif args.mode == "train":
                     response = train_model(msg)
                     if response:
-                        print(response)
                         connection.sendall(response)
-
-            print("Received Data: {}".format(data))
     except Exception as e:
 
         print(f"Error:{e}")
