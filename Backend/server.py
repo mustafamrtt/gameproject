@@ -1,57 +1,44 @@
-import socket
 import argparse
+import socket
 
 
-tcp_socket = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
-
-server_address = ('127.0.0.1',7000)
-
-tcp_socket.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-
-tcp_socket.bind(server_address)
-
-tcp_socket.listen(1)
-
-
+def buffer_parser(buffer):
+    messages = []
+    while b"\n" in buffer:
+        line, buffer = buffer.split(b"\n", 1)
+        messages.append(line)
+    return messages, buffer
 
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--mode", choices=["train", "test"], default="train")
-parser.add_argument("--model", choices=["trained","untrained"], default = "untrained")
+parser.add_argument("--model", choices=["trained", "untrained"], default="untrained")
 args = parser.parse_args()
 
-
-    
-
-def buffer_parser(buffer):
-    messages = []
-    
-
-    while b"\n" in buffer:
-        
-        
-        line,buffer = buffer.split(b"\n",1)
-        messages.append(line)
-
-    return messages,buffer
+tcp_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server_address = ("127.0.0.1", 7000)
+tcp_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+tcp_socket.bind(server_address)
+tcp_socket.listen(1)
 
 if args.mode == "test":
-    from inference import select_model,predict_action
+    from inference import predict_action, select_model
+
     select_model(args.model)
 else:
-    from training import train_model,select_model
+    from training import select_model, train_model
+
     select_model(args.model)
 
-print("SERVER_READY", flush = True)
+print("SERVER_READY", flush=True)
 
 while True:
-    
-    print("Waiting For Connection")
+    print("Waiting For Connection", flush=True)
     connection, client = tcp_socket.accept()
-    
+
     try:
         connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        print("Connected to Client: {}".format(client), flush=True)
+        print(f"Connected to Client: {client}", flush=True)
         buffer = b""
         while True:
             data = connection.recv(65536)
@@ -72,9 +59,6 @@ while True:
                     if response:
                         connection.sendall(response)
     except Exception as e:
-
-        print(f"Error:{e}")
-            
+        print(f"Error:{e}", flush=True)
     finally:
         connection.close()
-
