@@ -11,6 +11,11 @@ public class SimulationManager : MonoBehaviour
 
     [SerializeField] private Client client;
 
+    [Header("Simulation Speed")]
+    [SerializeField] private bool _fastSimulation = false;
+    [SerializeField, Min(1)] private int _actionRepeat = 4;
+    [SerializeField, Min(1)] private int _trainingStepsPerFrame = 4;
+
     public void RegisterAgents(IList<CarAIAgent> newAgents)
     {
         if (newAgents == null || newAgents.Count == 0) return;
@@ -62,49 +67,55 @@ public class SimulationManager : MonoBehaviour
                     continue;
                 }
 
-                var validAgents = new List<CarAIAgent>(agents.Length);
-                var isDoneFlags = new List<bool>(agents.Length);
-                var observations = new List<ObservationPacket>(agents.Length);
+                bool isFastMode = _fastSimulation;
+                int decisionStepsThisFrame = isFastMode ? _trainingStepsPerFrame : 1;
 
-                for (int i = 0; i < agents.Length; i++)
+                for (int step = 0; step < decisionStepsThisFrame; step++)
                 {
-                    var agent = agents[i];
-                    if (agent == null) continue;
+                    if (token.IsCancellationRequested) return;
 
-                    agent.UpdateStates();
+                    agents = _agents;
+                    if (agents == null || agents.Length == 0 || !client.IsConnected) break;
 
-                    bool isDone = agent.IsDone;
-                    validAgents.Add(agent);
-                    isDoneFlags.Add(isDone);
-                    observations.Add(new ObservationPacket
+                    var validAgents = new List<CarAIAgent>(agents.Length);
+                    var isDoneFlags = new List<bool>(agents.Length);
+                    var observations = new List<ObservationPacket>(agents.Length);
+
+                    for (int i = 0; i < agents.Length; i++)
                     {
-                        agent_id = i,
-                        obs = agent.States,
-                        reward = agent.GetReward(),
-                        done = isDone
-                    });
-                }
+                        var agent = agents[i];
+                        if (agent == null) continue;
 
-                if (observations.Count == 0)
-                {
-                    await Awaitable.NextFrameAsync(token);
-                    continue;
-                }
+                        agent.RefreshStates();
 
-                var batchPacket = new BatchObservationPacket
-                {
-                    agents = observations.ToArray()
-                };
+                        bool isDone = agent.IsDone;
+                        validAgents.Add(agent);
+                        isDoneFlags.Add(isDone);
+                        observations.Add(new ObservationPacket
+                        {
+                            agent_id = i,
+                            obs = agent.States,
+                            reward = agent.GetReward(),
+                            done = isDone
+                        });
+                    }
 
-                BatchActionPacket batchResponse = await client.SendBatchObservationAsync(batchPacket);
+                    if (observations.Count == 0) break;
 
-                if (token.IsCancellationRequested)
-                {
-                    return;
-                }
+                    var batchPacket = new BatchObservationPacket
+                    {
+                        agents = observations.ToArray()
+                    };
 
-                if (batchResponse != null && batchResponse.actions != null && batchResponse.actions.Length == validAgents.Count)
-                {
+                    BatchActionPacket batchResponse = await client.SendBatchObservationAsync(batchPacket);
+
+                    if (token.IsCancellationRequested) return;
+
+                    if (batchResponse == null || batchResponse.actions == null || batchResponse.actions.Length != validAgents.Count)
+                    {
+                        break;
+                    }
+
                     for (int k = 0; k < validAgents.Count; k++)
                     {
                         var agent = validAgents[k];
@@ -120,10 +131,49 @@ public class SimulationManager : MonoBehaviour
                         }
                     }
 
-                    Physics.Simulate(Time.fixedDeltaTime);
+                    for (int p = 0; p < _actionRepeat; p++)
+                    {
+                        if (p > 0)
+                        {
+                            for (int k = 0; k < validAgents.Count; k++)
+                            {
+                                var agent = validAgents[k];
+                                if (agent == null || isDoneFlags[k]) continue;
+                                agent.ReapplyHeldMovement();
+                            }
+                        }
+
+                        Physics.Simulate(Time.fixedDeltaTime);
+
+                        bool anyAgentDone = false;
+                        for (int k = 0; k < validAgents.Count; k++)
+                        {
+                            var agent = validAgents[k];
+                            if (agent == null || isDoneFlags[k]) continue;
+
+                            agent.StepPhysicsFeedback(Time.fixedDeltaTime);
+                            if (agent.IsDone)
+                            {
+                                anyAgentDone = true;
+                            }
+                        }
+
+                        if (!isFastMode)
+                        {
+                            await Awaitable.FixedUpdateAsync(token);
+                        }
+
+                        if (anyAgentDone)
+                        {
+                            break;
+                        }
+                    }
                 }
 
-                await Awaitable.NextFrameAsync(token);
+                if (isFastMode)
+                {
+                    await Awaitable.NextFrameAsync(token);
+                }
             }
         }
         catch (OperationCanceledException)
