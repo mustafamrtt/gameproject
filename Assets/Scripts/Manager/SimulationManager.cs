@@ -60,6 +60,12 @@ public class SimulationManager : MonoBehaviour
         {
             while (!token.IsCancellationRequested)
             {
+                if (PauseMenu.IsPaused || Time.timeScale <= 0f)
+                {
+                    await Awaitable.NextFrameAsync(token);
+                    continue;
+                }
+
                 var agents = _agents;
                 if (client == null || agents == null || agents.Length == 0 || !client.IsConnected)
                 {
