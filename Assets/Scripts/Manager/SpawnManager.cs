@@ -88,7 +88,7 @@ public class SpawnManager : MonoBehaviour
         }
 
         BoxCollider cp0 = GameManager.Instance.Checkpoints[0];
-        Vector3 cp0Center = cp0.enabled ? cp0.bounds.center : cp0.transform.TransformPoint(cp0.center);
+        Vector3 cp0Center = cp0.transform.TransformPoint(cp0.center);
         float3 localCp0 = _splineContainer.transform.InverseTransformPoint(cp0Center);
 
         SplineUtility.GetNearestPoint(_splineContainer.Spline, localCp0, out _, out float startT);
@@ -160,7 +160,7 @@ public class SpawnManager : MonoBehaviour
     private void SpawnRowAtCheckpoint(int checkpointIndex)
     {
         BoxCollider cp = GameManager.Instance.Checkpoints[checkpointIndex];
-        Vector3 center = cp.enabled ? cp.bounds.center : cp.transform.TransformPoint(cp.center);
+        Vector3 center = cp.transform.TransformPoint(cp.center);
 
         Vector3 sideAxis = cp.transform.right;
         sideAxis.y = 0f;

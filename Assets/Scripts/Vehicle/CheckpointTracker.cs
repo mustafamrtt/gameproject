@@ -7,25 +7,71 @@ public class CheckpointTracker : MonoBehaviour
     public int CurrentCheckpointIndex => _currentCheckpointIndex;
     public int CurrentLap => _currentLap;
     public event Action OnCheckpointPassed;
-    public BoxCollider NextCheckpoint
+    public BoxCollider NextCheckpoint => GetValidCurrentCheckpoint(false);
+
+    private BoxCollider GetValidCurrentCheckpoint(bool warnOnNull)
     {
-        get
+        var list = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (list == null || list.Count == 0) return null;
+
+        int count = list.Count;
+        int startIndex = ((_currentCheckpointIndex % count) + count) % count;
+
+        for (int offset = 0; offset < count; offset++)
         {
-            var list = GameManager.Instance.Checkpoints;
-            return (list != null && list.Count > 0) ? list[_currentCheckpointIndex] : null;
+            int candidateIndex = (startIndex + offset) % count;
+            BoxCollider cp = list[candidateIndex];
+            if (cp != null && cp.enabled && cp.gameObject.activeInHierarchy)
+            {
+                if (offset > 0)
+                {
+                    if (warnOnNull)
+                    {
+                        Debug.LogWarning($"[CheckpointTracker:{name}] Checkpoint[{startIndex}] null/pasif; bir sonraki geçerli checkpoint'e (index={candidateIndex}) geçildi.");
+                    }
+                    _currentCheckpointIndex = candidateIndex;
+                }
+                else
+                {
+                    _currentCheckpointIndex = startIndex;
+                }
+                return cp;
+            }
         }
+
+        if (warnOnNull)
+        {
+            Debug.LogWarning($"[CheckpointTracker:{name}] Listede geçerli (null olmayan) checkpoint bulunamadı!");
+        }
+        return null;
     }
+
     // Checkpoint state
     public float[] GetClosestCheckpointPosition()
     {
-        var checkpoints = GameManager.Instance.Checkpoints;
+        var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
         if (checkpoints == null || checkpoints.Count == 0) return new float[2];
-        int index = _currentCheckpointIndex % checkpoints.Count;
-        BoxCollider checkpoint = checkpoints[index];
-        int previousIndex = (index - 1 + checkpoints.Count) % checkpoints.Count;
 
-        float maxDistance = (checkpoint.transform.position -
-            checkpoints[previousIndex].transform.position).magnitude;
+        BoxCollider checkpoint = GetValidCurrentCheckpoint(true);
+        if (checkpoint == null) return new float[2];
+
+        int count = checkpoints.Count;
+        int index = _currentCheckpointIndex;
+        BoxCollider prevCheckpoint = null;
+        for (int step = 1; step <= count; step++)
+        {
+            int prevIdx = (index - step + count) % count;
+            if (checkpoints[prevIdx] != null && checkpoints[prevIdx].enabled && checkpoints[prevIdx].gameObject.activeInHierarchy)
+            {
+                prevCheckpoint = checkpoints[prevIdx];
+                break;
+            }
+        }
+
+        Vector3 cpWorldPos = checkpoint.transform.TransformPoint(checkpoint.center);
+        float maxDistance = prevCheckpoint != null
+            ? (cpWorldPos - prevCheckpoint.transform.TransformPoint(prevCheckpoint.center)).magnitude
+            : 1f;
         if (maxDistance < 0.01f) maxDistance = 1f;
 
         Vector3 closest = checkpoint.ClosestPoint(transform.position);
@@ -41,26 +87,136 @@ public class CheckpointTracker : MonoBehaviour
         return cp;
     }
 
+    public float GetDistanceToNextCheckpoint()
+    {
+        BoxCollider cp = GetValidCurrentCheckpoint(false);
+        if (cp == null) return -1f;
+
+        Vector3 closest = cp.ClosestPoint(transform.position);
+        Vector3 delta = closest - transform.position;
+        delta.y = 0f;
+        return delta.magnitude;
+    }
+
+    public bool TryGetCurrentTargetPosition(out Vector3 targetPos)
+    {
+        BoxCollider cp = GetValidCurrentCheckpoint(true);
+        if (cp == null)
+        {
+            targetPos = Vector3.zero;
+            return false;
+        }
+
+        targetPos = cp.transform.TransformPoint(cp.center);
+        return true;
+    }
+
     public void ResetTracker()
     {
         _currentCheckpointIndex = 0;
         _currentLap = 0;
     }
 
+    public void SetCheckpointIndex(int index)
+    {
+        var list = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (list == null || list.Count == 0)
+        {
+            _currentCheckpointIndex = 0;
+        }
+        else
+        {
+            _currentCheckpointIndex = ((index % list.Count) + list.Count) % list.Count;
+        }
+        _currentLap = 0;
+    }
+
+    public bool ResetToRandomCheckpoint(out Vector3 spawnPos, out Quaternion spawnRot)
+    {
+        return ResetToRandomCheckpoint(float.NaN, out spawnPos, out spawnRot);
+    }
+
+    public bool ResetToRandomCheckpoint(float spawnY, out Vector3 spawnPos, out Quaternion spawnRot)
+    {
+        var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (checkpoints == null || checkpoints.Count < 2)
+        {
+            ResetTracker();
+            spawnPos = transform.position;
+            spawnRot = transform.rotation;
+            return false;
+        }
+
+        int count = checkpoints.Count;
+        int startCp = UnityEngine.Random.Range(0, count);
+        int cpIndex = -1;
+        for (int offset = 0; offset < count; offset++)
+        {
+            int idx = (startCp + offset) % count;
+            if (checkpoints[idx] != null && checkpoints[idx].enabled && checkpoints[idx].gameObject.activeInHierarchy)
+            {
+                cpIndex = idx;
+                break;
+            }
+        }
+
+        if (cpIndex < 0)
+        {
+            ResetTracker();
+            spawnPos = transform.position;
+            spawnRot = transform.rotation;
+            return false;
+        }
+
+        int nextIndex = (cpIndex + 1) % count;
+        for (int offset = 1; offset <= count; offset++)
+        {
+            int idx = (cpIndex + offset) % count;
+            if (checkpoints[idx] != null && checkpoints[idx].enabled && checkpoints[idx].gameObject.activeInHierarchy)
+            {
+                nextIndex = idx;
+                break;
+            }
+        }
+
+        BoxCollider cp = checkpoints[cpIndex];
+        BoxCollider nextCp = checkpoints[nextIndex];
+
+        Vector3 cpCenter = cp.transform.TransformPoint(cp.center);
+        Vector3 nextCenter = nextCp.transform.TransformPoint(nextCp.center);
+
+        Vector3 forward = nextCenter - cpCenter;
+        forward.y = 0f;
+
+        spawnRot = forward.sqrMagnitude > 0.001f
+            ? Quaternion.LookRotation(forward.normalized, Vector3.up)
+            : cp.transform.rotation;
+
+        Vector3 right = spawnRot * Vector3.right;
+        float lateralJitter = UnityEngine.Random.Range(-1.2f, 1.2f);
+        float y = float.IsNaN(spawnY) ? cpCenter.y + 0.5f : spawnY;
+        spawnPos = new Vector3(cpCenter.x, y, cpCenter.z) + right * lateralJitter;
+
+        _currentCheckpointIndex = nextIndex;
+        _currentLap = 0;
+        return true;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
-        var list = GameManager.Instance.Checkpoints;
+        var list = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
         if (list == null || list.Count == 0) return;
 
-        if (other == list[_currentCheckpointIndex])
+        BoxCollider current = GetValidCurrentCheckpoint(false);
+        if (current != null && other == current)
         {
             _currentCheckpointIndex++;
-            OnCheckpointPassed?.Invoke();
             if (_currentCheckpointIndex >= list.Count)
             {
                 _currentCheckpointIndex = 0;
                 _currentLap++;
             }
+            OnCheckpointPassed?.Invoke();
         }
     }
 }
