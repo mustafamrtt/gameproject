@@ -66,7 +66,7 @@ namespace Audio
 
             AudioSource source = soundObj.AddComponent<AudioSource>();
             source.clip = clip;
-            source.volume = _volume;
+            source.volume = _volume * AudioSettings.SkillVolume;
             source.spatialBlend = 1f;
             source.rolloffMode = AudioRolloffMode.Linear;
             source.minDistance = _minDistance;

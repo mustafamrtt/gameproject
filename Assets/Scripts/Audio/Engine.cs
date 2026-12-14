@@ -105,7 +105,8 @@ namespace Audio
         {
             if (source == null) return;
 
-            source.volume = Mathf.Lerp(source.volume, targetVolume, Time.deltaTime * _fadeSpeed);
+            float scaledVolume = targetVolume * AudioSettings.EngineVolume;
+            source.volume = Mathf.Lerp(source.volume, scaledVolume, Time.deltaTime * _fadeSpeed);
             source.pitch = Mathf.Lerp(source.pitch, targetPitch, Time.deltaTime * _fadeSpeed);
         }
     }
