@@ -25,7 +25,6 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         LoadVehicles();
-        CollectCheckpoints();
     }
     private void Start()
     {
@@ -59,7 +58,12 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        _checkpointInstantiator.UpdateInstances();
+        BoxCollider[] found = _checkpointInstantiator.GetComponentsInChildren<BoxCollider>(false);
+        if (found.Length == 0)
+        {
+            _checkpointInstantiator.UpdateInstances();
+            found = _checkpointInstantiator.GetComponentsInChildren<BoxCollider>(false);
+        }
 
         SplineContainer splineContainer = _checkpointInstantiator.Container;
         if (splineContainer == null)
@@ -68,12 +72,14 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        BoxCollider[] found = _checkpointInstantiator.GetComponentsInChildren<BoxCollider>();
         List<(BoxCollider col, float t)> sorted = new(found.Length);
 
         foreach (BoxCollider col in found)
         {
-            Vector3 localPos = splineContainer.transform.InverseTransformPoint(col.bounds.center);
+            if (col == null || !col.enabled || !col.gameObject.activeInHierarchy) continue;
+
+            Vector3 worldCenter = col.transform.TransformPoint(col.center);
+            Vector3 localPos = splineContainer.transform.InverseTransformPoint(worldCenter);
             SplineUtility.GetNearestPoint(splineContainer.Spline, localPos, out _, out float t);
             sorted.Add((col, t));
         }
