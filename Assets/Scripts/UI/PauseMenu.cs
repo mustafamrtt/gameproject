@@ -27,8 +27,7 @@ public class PauseMenu : MonoBehaviour
 
     private void BuildUI()
     {
-        _canvas = UiThemeHelper.CreateOverlayCanvas("PauseMenuCanvas", 200);
-        _canvas.transform.SetParent(transform, false);
+        _canvas = UiThemeHelper.AttachOverlayCanvas(gameObject, 200);
 
         var backdrop = UiThemeHelper.CreatePanel("PauseBackdrop", _canvas.transform, UiThemeHelper.BackdropColor);
         UiThemeHelper.StretchFull(backdrop);

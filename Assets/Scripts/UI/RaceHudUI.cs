@@ -16,6 +16,9 @@ public class RaceHudUI : MonoBehaviour
     private bool _trackingPlayer;
 
     private Canvas _canvas;
+    private RectTransform _safeAreaRoot;
+    private Rect _lastSafeArea;
+    private Vector2Int _lastScreenSize;
     private TextMeshProUGUI _positionText;
     private TextMeshProUGUI _positionTotalText;
     private TextMeshProUGUI _lapText;
@@ -48,8 +51,12 @@ public class RaceHudUI : MonoBehaviour
 
     private void BuildHUD()
     {
-        _canvas = UiThemeHelper.CreateOverlayCanvas("RaceHudCanvas", 50);
-        _canvas.transform.SetParent(transform, false);
+        _canvas = UiThemeHelper.AttachOverlayCanvas(gameObject, 50);
+
+        var safeObj = new GameObject("SafeAreaRoot", typeof(RectTransform));
+        safeObj.transform.SetParent(_canvas.transform, false);
+        _safeAreaRoot = safeObj.GetComponent<RectTransform>();
+        ApplySafeArea();
 
         BuildTopLeftCard();
         BuildTopCenterTimer();
@@ -58,9 +65,30 @@ public class RaceHudUI : MonoBehaviour
         BuildBottomRightSpeedometer();
     }
 
+    private void ApplySafeArea()
+    {
+        if (_safeAreaRoot == null || Screen.width <= 0 || Screen.height <= 0) return;
+
+        Rect safe = Screen.safeArea;
+        _lastSafeArea = safe;
+        _lastScreenSize = new Vector2Int(Screen.width, Screen.height);
+
+        Vector2 anchorMin = safe.position;
+        Vector2 anchorMax = safe.position + safe.size;
+        anchorMin.x /= Screen.width;
+        anchorMin.y /= Screen.height;
+        anchorMax.x /= Screen.width;
+        anchorMax.y /= Screen.height;
+
+        _safeAreaRoot.anchorMin = anchorMin;
+        _safeAreaRoot.anchorMax = anchorMax;
+        _safeAreaRoot.offsetMin = Vector2.zero;
+        _safeAreaRoot.offsetMax = Vector2.zero;
+    }
+
     private void BuildTopLeftCard()
     {
-        var card = UiThemeHelper.CreatePanel("PositionLapCard", _canvas.transform, UiThemeHelper.CardColor);
+        var card = UiThemeHelper.CreatePanel("PositionLapCard", _safeAreaRoot, UiThemeHelper.CardColor);
         card.anchorMin = new Vector2(0f, 1f);
         card.anchorMax = new Vector2(0f, 1f);
         card.pivot = new Vector2(0f, 1f);
@@ -79,7 +107,7 @@ public class RaceHudUI : MonoBehaviour
         _positionText.rectTransform.anchorMax = new Vector2(0f, 1f);
         _positionText.rectTransform.pivot = new Vector2(0f, 1f);
         _positionText.rectTransform.anchoredPosition = new Vector2(20f, -10f);
-        _positionText.rectTransform.sizeDelta = new Vector2(130f, 54f);
+        _positionText.rectTransform.sizeDelta = new Vector2(120f, 54f);
 
         _positionTotalText = UiThemeHelper.CreateText("PosTotal", card, "/ 1", 22f, UiThemeHelper.SecondaryTextColor, TextAlignmentOptions.Left, FontStyles.Bold);
         _positionTotalText.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -91,21 +119,21 @@ public class RaceHudUI : MonoBehaviour
         _lapText = UiThemeHelper.CreateText("LapText", card, "LAP 1", 24f, UiThemeHelper.AccentColor, TextAlignmentOptions.Left, FontStyles.Bold);
         _lapText.rectTransform.anchorMin = new Vector2(0f, 0f);
         _lapText.rectTransform.anchorMax = new Vector2(1f, 0f);
-        _lapText.rectTransform.pivot = new Vector2(0f, 0f);
-        _lapText.rectTransform.anchoredPosition = new Vector2(20f, 38f);
-        _lapText.rectTransform.sizeDelta = new Vector2(-28f, 30f);
+        _lapText.rectTransform.pivot = new Vector2(0.5f, 0f);
+        _lapText.rectTransform.offsetMin = new Vector2(20f, 38f);
+        _lapText.rectTransform.offsetMax = new Vector2(-16f, 68f);
 
         _checkpointText = UiThemeHelper.CreateText("CpText", card, "CP 0 / 0", 17f, UiThemeHelper.SecondaryTextColor, TextAlignmentOptions.Left, FontStyles.Normal);
         _checkpointText.rectTransform.anchorMin = new Vector2(0f, 0f);
         _checkpointText.rectTransform.anchorMax = new Vector2(1f, 0f);
-        _checkpointText.rectTransform.pivot = new Vector2(0f, 0f);
-        _checkpointText.rectTransform.anchoredPosition = new Vector2(20f, 12f);
-        _checkpointText.rectTransform.sizeDelta = new Vector2(-28f, 24f);
+        _checkpointText.rectTransform.pivot = new Vector2(0.5f, 0f);
+        _checkpointText.rectTransform.offsetMin = new Vector2(20f, 12f);
+        _checkpointText.rectTransform.offsetMax = new Vector2(-16f, 36f);
     }
 
     private void BuildTopCenterTimer()
     {
-        var card = UiThemeHelper.CreatePanel("TimerCard", _canvas.transform, UiThemeHelper.CardColor);
+        var card = UiThemeHelper.CreatePanel("TimerCard", _safeAreaRoot, UiThemeHelper.CardColor);
         card.anchorMin = new Vector2(0.5f, 1f);
         card.anchorMax = new Vector2(0.5f, 1f);
         card.pivot = new Vector2(0.5f, 1f);
@@ -116,20 +144,20 @@ public class RaceHudUI : MonoBehaviour
         label.rectTransform.anchorMin = new Vector2(0f, 1f);
         label.rectTransform.anchorMax = new Vector2(1f, 1f);
         label.rectTransform.pivot = new Vector2(0.5f, 1f);
-        label.rectTransform.anchoredPosition = new Vector2(0f, -6f);
-        label.rectTransform.sizeDelta = new Vector2(0f, 18f);
+        label.rectTransform.offsetMin = new Vector2(8f, -24f);
+        label.rectTransform.offsetMax = new Vector2(-8f, -6f);
 
         _timerText = UiThemeHelper.CreateText("TimerValue", card, "00:00.00", 30f, UiThemeHelper.PrimaryTextColor, TextAlignmentOptions.Center, FontStyles.Bold);
         _timerText.rectTransform.anchorMin = new Vector2(0f, 0f);
         _timerText.rectTransform.anchorMax = new Vector2(1f, 0f);
         _timerText.rectTransform.pivot = new Vector2(0.5f, 0f);
-        _timerText.rectTransform.anchoredPosition = new Vector2(0f, 6f);
-        _timerText.rectTransform.sizeDelta = new Vector2(0f, 36f);
+        _timerText.rectTransform.offsetMin = new Vector2(8f, 6f);
+        _timerText.rectTransform.offsetMax = new Vector2(-8f, 42f);
     }
 
     private void BuildTopRightLeaderboard()
     {
-        var card = UiThemeHelper.CreatePanel("LeaderboardCard", _canvas.transform, UiThemeHelper.CardColor);
+        var card = UiThemeHelper.CreatePanel("LeaderboardCard", _safeAreaRoot, UiThemeHelper.CardColor);
         card.anchorMin = new Vector2(1f, 1f);
         card.anchorMax = new Vector2(1f, 1f);
         card.pivot = new Vector2(1f, 1f);
@@ -192,7 +220,7 @@ public class RaceHudUI : MonoBehaviour
 
     private void BuildBottomLeftSkillCard()
     {
-        var card = UiThemeHelper.CreatePanel("SkillCard", _canvas.transform, UiThemeHelper.CardColor);
+        var card = UiThemeHelper.CreatePanel("SkillCard", _safeAreaRoot, UiThemeHelper.CardColor);
         card.anchorMin = new Vector2(0f, 0f);
         card.anchorMax = new Vector2(0f, 0f);
         card.pivot = new Vector2(0f, 0f);
@@ -203,28 +231,28 @@ public class RaceHudUI : MonoBehaviour
         var label = UiThemeHelper.CreateText("SkillLabel", card, "ACTIVE SKILL", 13f, UiThemeHelper.SecondaryTextColor, TextAlignmentOptions.Left, FontStyles.Bold);
         label.rectTransform.anchorMin = new Vector2(0f, 1f);
         label.rectTransform.anchorMax = new Vector2(1f, 1f);
-        label.rectTransform.pivot = new Vector2(0f, 1f);
-        label.rectTransform.anchoredPosition = new Vector2(16f, -10f);
-        label.rectTransform.sizeDelta = new Vector2(-32f, 18f);
+        label.rectTransform.pivot = new Vector2(0.5f, 1f);
+        label.rectTransform.offsetMin = new Vector2(16f, -28f);
+        label.rectTransform.offsetMax = new Vector2(-16f, -10f);
 
         _skillBadgeText = UiThemeHelper.CreateText("SkillValue", card, "NONE", 24f, UiThemeHelper.PrimaryTextColor, TextAlignmentOptions.Left, FontStyles.Bold);
         _skillBadgeText.rectTransform.anchorMin = new Vector2(0f, 0f);
         _skillBadgeText.rectTransform.anchorMax = new Vector2(1f, 0f);
-        _skillBadgeText.rectTransform.pivot = new Vector2(0f, 0f);
-        _skillBadgeText.rectTransform.anchoredPosition = new Vector2(16f, 24f);
-        _skillBadgeText.rectTransform.sizeDelta = new Vector2(-32f, 30f);
+        _skillBadgeText.rectTransform.pivot = new Vector2(0.5f, 0f);
+        _skillBadgeText.rectTransform.offsetMin = new Vector2(16f, 24f);
+        _skillBadgeText.rectTransform.offsetMax = new Vector2(-16f, 54f);
 
         var hint = UiThemeHelper.CreateText("PauseHint", card, "[ESC] Pause", 13f, UiThemeHelper.SecondaryTextColor, TextAlignmentOptions.Left, FontStyles.Normal);
         hint.rectTransform.anchorMin = new Vector2(0f, 0f);
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-        hint.rectTransform.pivot = new Vector2(0f, 0f);
-        hint.rectTransform.anchoredPosition = new Vector2(16f, 6f);
-        hint.rectTransform.sizeDelta = new Vector2(-32f, 18f);
+        hint.rectTransform.pivot = new Vector2(0.5f, 0f);
+        hint.rectTransform.offsetMin = new Vector2(16f, 6f);
+        hint.rectTransform.offsetMax = new Vector2(-16f, 24f);
     }
 
     private void BuildBottomRightSpeedometer()
     {
-        var card = UiThemeHelper.CreatePanel("SpeedCard", _canvas.transform, UiThemeHelper.CardColor);
+        var card = UiThemeHelper.CreatePanel("SpeedCard", _safeAreaRoot, UiThemeHelper.CardColor);
         card.anchorMin = new Vector2(1f, 0f);
         card.anchorMax = new Vector2(1f, 0f);
         card.pivot = new Vector2(1f, 0f);
@@ -234,9 +262,9 @@ public class RaceHudUI : MonoBehaviour
         _speedValueText = UiThemeHelper.CreateText("SpeedValue", card, "0", 52f, UiThemeHelper.PrimaryTextColor, TextAlignmentOptions.Right, FontStyles.Bold);
         _speedValueText.rectTransform.anchorMin = new Vector2(0f, 1f);
         _speedValueText.rectTransform.anchorMax = new Vector2(1f, 1f);
-        _speedValueText.rectTransform.pivot = new Vector2(1f, 1f);
-        _speedValueText.rectTransform.anchoredPosition = new Vector2(-82f, -10f);
-        _speedValueText.rectTransform.sizeDelta = new Vector2(-94f, 60f);
+        _speedValueText.rectTransform.pivot = new Vector2(0.5f, 1f);
+        _speedValueText.rectTransform.offsetMin = new Vector2(14f, -70f);
+        _speedValueText.rectTransform.offsetMax = new Vector2(-82f, -10f);
 
         _speedUnitText = UiThemeHelper.CreateText("SpeedUnit", card, "KM/H", 18f, UiThemeHelper.AccentColor, TextAlignmentOptions.Left, FontStyles.Bold);
         _speedUnitText.rectTransform.anchorMin = new Vector2(1f, 1f);
@@ -249,8 +277,8 @@ public class RaceHudUI : MonoBehaviour
         track.anchorMin = new Vector2(0f, 0f);
         track.anchorMax = new Vector2(1f, 0f);
         track.pivot = new Vector2(0.5f, 0f);
-        track.anchoredPosition = new Vector2(0f, 16f);
-        track.sizeDelta = new Vector2(-32f, 12f);
+        track.offsetMin = new Vector2(16f, 16f);
+        track.offsetMax = new Vector2(-16f, 28f);
 
         var fill = UiThemeHelper.CreatePanel("SpeedBarFill", track, UiThemeHelper.AccentColor);
         fill.anchorMin = Vector2.zero;
@@ -262,6 +290,11 @@ public class RaceHudUI : MonoBehaviour
 
     private void Update()
     {
+        if (Screen.safeArea != _lastSafeArea || Screen.width != _lastScreenSize.x || Screen.height != _lastScreenSize.y)
+        {
+            ApplySafeArea();
+        }
+
         if (Time.unscaledTime >= _nextLookupTime)
         {
             ResolveReferences();
