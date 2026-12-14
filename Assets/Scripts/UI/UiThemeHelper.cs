@@ -31,17 +31,26 @@ public static class UiThemeHelper
     public static Canvas CreateOverlayCanvas(string name, int sortingOrder)
     {
         var canvasObj = new GameObject(name);
-        var canvas = canvasObj.AddComponent<Canvas>();
+        return AttachOverlayCanvas(canvasObj, sortingOrder);
+    }
+
+    public static Canvas AttachOverlayCanvas(GameObject target, int sortingOrder)
+    {
+        var canvas = target.GetComponent<Canvas>();
+        if (canvas == null) canvas = target.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = sortingOrder;
 
-        var scaler = canvasObj.AddComponent<CanvasScaler>();
+        var scaler = target.GetComponent<CanvasScaler>();
+        if (scaler == null) scaler = target.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        canvasObj.AddComponent<GraphicRaycaster>();
+        if (target.GetComponent<GraphicRaycaster>() == null)
+        {
+            target.AddComponent<GraphicRaycaster>();
+        }
         return canvas;
     }
 
