@@ -47,7 +47,10 @@ public class ProjectileController : MonoBehaviour
         {
             if (Hit(_force, other))
             {
-                if(_withAudio) Audio.Skill.Instance.PlayBomb(transform.position);
+                if (_withAudio && Audio.Skill.Instance != null)
+                {
+                    Audio.Skill.Instance.PlayBomb(transform.position);
+                }
                 Destroy(gameObject);
             }
         }

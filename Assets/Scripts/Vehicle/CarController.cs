@@ -6,8 +6,11 @@ public class CarController : MonoBehaviour
 {
     [SerializeField] private WheelCollider _frontL, _frontR, _rearL, _rearR;
     [SerializeField] private float _maxSteerAngle = 30f;
+    [SerializeField, Range(0.1f, 1f)] private float _minSteerFactor = 0.35f;
+    [SerializeField] private float _steerFadeSpeed = 35f;
     [SerializeField] private float _maxMotorTorque = 1200f;
     [SerializeField] private float _maxBrakeTorque = 2500f;
+    [SerializeField, Range(0f, 1f)] private float _frontBrakeRatio = 0.45f;
     private Rigidbody _rb;
 
     private void Awake()
@@ -21,7 +24,9 @@ public class CarController : MonoBehaviour
     #region Movement
     public void Steer(float steerInput)
     {
-        float speedFactor = Mathf.Clamp01(2f / Mathf.Max(_rb.linearVelocity.magnitude, 0.1f));
+        float speed = _rb != null ? _rb.linearVelocity.magnitude : 0f;
+        float t = Mathf.Clamp01(speed / Mathf.Max(_steerFadeSpeed, 0.1f));
+        float speedFactor = Mathf.Lerp(1f, _minSteerFactor, t);
         float angle = Mathf.Clamp(steerInput, -1f, 1f) * _maxSteerAngle * speedFactor;
         _frontL.steerAngle = angle;
         _frontR.steerAngle = angle;
@@ -44,8 +49,9 @@ public class CarController : MonoBehaviour
 
     private void SetBrake(float torque)
     {
-        _frontL.brakeTorque = torque;
-        _frontR.brakeTorque = torque;
+        float frontTorque = torque * _frontBrakeRatio;
+        _frontL.brakeTorque = frontTorque;
+        _frontR.brakeTorque = frontTorque;
         _rearL.brakeTorque = torque;
         _rearR.brakeTorque = torque;
     }
@@ -116,7 +122,10 @@ public class CarController : MonoBehaviour
             laser.GetComponent<LaserController>().projectiledFrom = gameObject;
         }
 
-        Audio.Skill.Instance.PlayLaser(transform.position);
+        if (Audio.Skill.Instance != null)
+        {
+            Audio.Skill.Instance.PlayLaser(transform.position);
+        }
 
         _fireTime = Time.time;
         _currentCharges--;
@@ -150,19 +159,24 @@ public class CarController : MonoBehaviour
         Transform oil = Instantiate(_oilPrefab, _skillContainer).transform;
         oil.position = transform.position - transform.forward * 2.0f;
 
-        Audio.Skill.Instance.PlayOilDrop(transform.position);
+        if (Audio.Skill.Instance != null)
+        {
+            Audio.Skill.Instance.PlayOilDrop(transform.position);
+        }
 
         _skills["Oil"] = false;
     }
 
     private Transform Scan()
     {
+        if (GameManager.Instance == null || GameManager.Instance.Vehicles == null) return null;
+
         Transform target = null;
         float minDistSqr = _scanRadius * _scanRadius;
 
         foreach (Transform v in GameManager.Instance.Vehicles)
         {
-            if (v == transform) continue;
+            if (v == null || v == transform) continue;
 
             Vector3 offset = v.position - transform.position;
             float distSqr = offset.sqrMagnitude;
