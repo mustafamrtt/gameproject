@@ -6,6 +6,7 @@ public class CheckpointTracker : MonoBehaviour
     private int _currentCheckpointIndex, _currentLap;
     public int CurrentCheckpointIndex => _currentCheckpointIndex;
     public int CurrentLap => _currentLap;
+    private bool _raceStarted = false; public bool raceStarted => _raceStarted;
     public event Action OnCheckpointPassed;
     public BoxCollider NextCheckpoint
     {
@@ -51,6 +52,7 @@ public class CheckpointTracker : MonoBehaviour
     {
         var list = GameManager.Instance.Checkpoints;
         if (list == null || list.Count == 0) return;
+        if(!_raceStarted && other == list[0]) _raceStarted = true;
 
         if (other == list[_currentCheckpointIndex])
         {

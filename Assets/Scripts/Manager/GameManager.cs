@@ -85,8 +85,4 @@ public class GameManager : MonoBehaviour
             _checkpoints.Add(sorted[i].col);
         }
     }
-    private void Update()
-    {
-        Debug.Log($"SimMode: {Physics.simulationMode} | Gravity: {Physics.gravity} | TimeScale: {Time.timeScale} | Frame: {Time.frameCount}");
-    }
 }

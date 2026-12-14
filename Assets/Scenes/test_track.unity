@@ -174,7 +174,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 195875950}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fd81d501c48e2248942160168a2ccd1, type: 3}
   m_Name: 
@@ -1260,7 +1260,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1835865044}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 509982ad2695df64a8dc891fbc38bd89, type: 3}
   m_Name: 
@@ -1304,7 +1304,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1888239124}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4995054de2dd484468dfe53b3a1c850f, type: 3}
   m_Name: 
@@ -1439,7 +1439,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnManager
   _splineContainer: {fileID: 595704361}
-  _simulationManager: {fileID: 0}
+  _simulationManager: {fileID: 195875951}
   _playerPrefab: {fileID: 4810912518991602691, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
   _agentPrefab: {fileID: 7146478848026358747, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
   _agentCount: 4
@@ -1453,11 +1453,11 @@ MonoBehaviour:
   - {fileID: 9002884081004455461, guid: a97c4542aecc5b747ab206f5c10c1f0a, type: 3}
   - {fileID: 7430440837121408997, guid: 2b905bd1a4a1aeb4498c37324b1659ac, type: 3}
   - {fileID: 2015827932680211255, guid: 1cce68d6111519f498a6da2477774b52, type: 3}
-  _skillDensity: 0.03
+  _skillDensity: 1
   _slotsPerCheckpoint: 3
   _roadWidth: 7
   _edgeMargin: 1
-  _lateralOffset: 3.5
+  _lateralOffset: 0
   _spawnHeight: 0.5
   _initialSpawnDelay: 5
   _respawnCooldown: 5
