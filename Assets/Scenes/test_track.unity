@@ -499,158 +499,78 @@ MonoBehaviour:
   - m_EditModeType: 1
     m_Knots:
     - Position:
-        x: 24.61
+        x: 7.27
         y: 0
         z: 9.6
       TangentIn:
         x: -0
         y: -0
-        z: -7.710162
+        z: -8.070295
       TangentOut:
         x: 0
         y: 0
-        z: 9.349261
+        z: 4.5418954
       Rotation:
         value:
           x: 0
-          y: -0.4094596
-          z: -0
-          w: 0.9123282
+          y: 0.5002286
+          z: 0
+          w: 0.8658935
     - Position:
-        x: -4.64
+        x: 11.6
         y: 0
         z: 23.404665
       TangentIn:
         x: -0
         y: -0
-        z: -12.270481
+        z: -4.6307235
       TangentOut:
         x: 0
         y: 0
-        z: 16.247942
+        z: 8.359458
       Rotation:
         value:
           x: 0
-          y: -0.55571204
+          y: -0.21077076
           z: -0
-          w: 0.8313749
+          w: 0.97753555
     - Position:
-        x: -58.03309
+        x: -31.5
         y: 0
         z: 42.517677
       TangentIn:
         x: -0
         y: -0
-        z: -10.723108
+        z: -8.400637
       TangentOut:
         x: 0
         y: 0
-        z: 11.11892
+        z: 5.9484954
       Rotation:
         value:
           x: 0
-          y: 0.8927629
+          y: 0.8477764
           z: 0
-          w: -0.45052674
+          w: -0.5303538
     - Position:
-        x: -55.28219
+        x: -37.3
         y: 0
-        z: -18.395073
+        z: 19.6
       TangentIn:
         x: -0
         y: -0
-        z: -5.912661
+        z: -6.392758
       TangentOut:
         x: 0
         y: 0
-        z: 3.9796934
+        z: 8.886205
       Rotation:
         value:
           x: 0
-          y: 0.8121339
+          y: 0.96227497
           z: 0
-          w: 0.5834711
-    - Position:
-        x: -37.59784
-        y: 0
-        z: 2.8261437
-      TangentIn:
-        x: -0
-        y: -0
-        z: -5.2693143
-      TangentOut:
-        x: 0
-        y: 0
-        z: 6.8021255
-      Rotation:
-        value:
-          x: 0
-          y: 0.7620442
-          z: 0
-          w: 0.647525
-    - Position:
-        x: -20.931408
-        y: 0
-        z: -40.083366
-      TangentIn:
-        x: -0
-        y: -0
-        z: -14.541598
-      TangentOut:
-        x: 0
-        y: 0
-        z: 18.304495
-      Rotation:
-        value:
-          x: 0
-          y: 0.89499676
-          z: 0
-          w: 0.44607255
-    - Position:
-        x: 51.7
-        y: 0
-        z: -46.76835
-      TangentIn:
-        x: -0
-        y: -0
-        z: -10.78329
-      TangentOut:
-        x: 0
-        y: 0
-        z: 8.059648
-      Rotation:
-        value:
-          x: 0
-          y: 0.31306407
-          z: 0
-          w: 0.94973195
-    - Position:
-        x: 36.25
-        y: 0
-        z: -9.065021
-      TangentIn:
-        x: -0
-        y: -0
-        z: -11.46438
-      TangentOut:
-        x: 0
-        y: 0
-        z: 8.423457
-      Rotation:
-        value:
-          x: 9.43919e-31
-          y: -0.23442744
-          z: -3.9142833e-30
-          w: 0.97213364
+          w: 0.2720787
     m_MetaData:
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
     - Mode: 0
       Tension: 0.5
     - Mode: 0
@@ -684,6 +604,70 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1451612325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &675953205
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 675953207}
+  - component: {fileID: 675953206}
+  m_Layer: 0
+  m_Name: Audio Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &675953206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675953205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417538e3d0e49bb4e90a7e8b5a8193cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Audio.Skill
+  _laserClips:
+  - {fileID: 8300000, guid: e0652f73822fd8943b836c94f80b09fb, type: 3}
+  - {fileID: 8300000, guid: 0dfa27075dc4d2147980928dbf59446d, type: 3}
+  - {fileID: 8300000, guid: 1ef4b5e2358c8a04183e60ced56c8917, type: 3}
+  - {fileID: 8300000, guid: 574a07ba2266a6043bda33908f41b504, type: 3}
+  - {fileID: 8300000, guid: 808074676e67c6c4d8cd6298f79efa65, type: 3}
+  - {fileID: 8300000, guid: bb2660c231a8113498f04abe7c3e9363, type: 3}
+  _bombClips:
+  - {fileID: 8300000, guid: 6753e874edf6eda49863a551c5b9c3f4, type: 3}
+  - {fileID: 8300000, guid: 6a942921caefbc945bc6709d0d8af6f6, type: 3}
+  - {fileID: 8300000, guid: 7bcd1c7ab1c05de46a47772d60021edb, type: 3}
+  - {fileID: 8300000, guid: 4597288145bb4e546974f414ce176876, type: 3}
+  _oilProjClip: {fileID: 8300000, guid: eb491e10ed88ad044bc3f99a99ab208b, type: 3}
+  _oilTriggerClips:
+  - {fileID: 8300000, guid: 98eeee72991f0a545a76812fc7bfd774, type: 3}
+  - {fileID: 8300000, guid: 30681a882c3eef647b6ad66e61923800, type: 3}
+  - {fileID: 8300000, guid: c32ae7a105af3464592db87785247aa2, type: 3}
+  _volume: 0.8
+  _minDistance: 3
+  _maxDistance: 35
+--- !u!4 &675953207
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675953205}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -8.63867, y: -0.1, z: 15.21617}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &785931572
 GameObject:
@@ -1537,3 +1521,4 @@ SceneRoots:
   - {fileID: 2060422164}
   - {fileID: 1888239126}
   - {fileID: 195875952}
+  - {fileID: 675953207}
