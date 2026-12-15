@@ -114,11 +114,8 @@ public class CarController : MonoBehaviour
         {
             Transform laser = Instantiate(_laserPrefab, _skillContainer).transform;
             laser.position = fireOrigin + transform.right * (i * _fireWidth);
-            laser.rotation = Quaternion.Euler(
-                laser.eulerAngles.x,
-                transform.eulerAngles.y,
-                laser.eulerAngles.z
-            );
+            Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            laser.rotation = Quaternion.LookRotation(flatForward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
             laser.GetComponent<LaserController>().projectiledFrom = gameObject;
         }
 

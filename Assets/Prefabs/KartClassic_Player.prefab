@@ -327,10 +327,13 @@ MonoBehaviour:
   _rearL: {fileID: 4810912519336000188}
   _rearR: {fileID: 4810912518291869377}
   _maxSteerAngle: 30
+  _minSteerFactor: 0.35
+  _steerFadeSpeed: 35
   _maxMotorTorque: 1200
   _maxBrakeTorque: 2500
+  _frontBrakeRatio: 0.45
   _laserPrefab: {fileID: 5344008762231834040, guid: 71d9573b0bc7b404a8a3278770c29eb0, type: 3}
-  _bombPrefab: {fileID: 1182191288855855743, guid: 3b31e29cd78412548b0f57951d4da06e, type: 3}
+  _bombPrefab: {fileID: 4244544703068471477, guid: 3b5a28db09a60f0479da5f8cdf8d7039, type: 3}
   _oilPrefab: {fileID: 1712743611624204193, guid: bd51d150223bd5640a999e100be66efa, type: 3}
   _firePoint: {x: 0, y: 0, z: 1}
   _bombHeight: 2
@@ -551,6 +554,8 @@ MonoBehaviour:
   _fadeSpeed: 3
   _idleVolume: 0.85
   _otherMaxVolume: 0.3
+  _minDistance: 2
+  _maxDistance: 25
 --- !u!1 &4810912519057417293
 GameObject:
   m_ObjectHideFlags: 0
