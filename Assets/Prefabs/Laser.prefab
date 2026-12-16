@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627e4fc6bd58b1249aaea35f513eb366, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaserController
-  _speed: 20
+  _speed: 30
   _destroyRadius: 80
   _force: 200
   projectiledFrom: {fileID: 0}

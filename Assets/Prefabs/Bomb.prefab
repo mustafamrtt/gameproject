@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 100000, guid: 38972d9a807375f4fbdbf2e076aa183f, type: 3}
+      propertyPath: m_Name
+      value: Bomb
+      objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 38972d9a807375f4fbdbf2e076aa183f, type: 3}
       propertyPath: m_RootOrder
       value: 2
@@ -52,8 +56,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d39e0aba9b10c441aea1fbcf3528ded, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombController
-  _speed: 10
-  _destroyRadius: 80
+  _speed: 20
+  _destroyRadius: 20
   _force: 1000
   projectiledFrom: {fileID: 0}
   target: {fileID: 0}
