@@ -12,6 +12,7 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button _startButton;
     [SerializeField] private Button _settingsButton;
     [SerializeField] private Button _exitButton;
+    [SerializeField] private GameObject _menuCard;
 
     [Header("Theme")]
     [SerializeField] private bool _applyPolishedTheme = true;
@@ -19,7 +20,6 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private string _subtitleText = "DEEP Q-LEARNING TRACK";
 
     private SettingsPanelUI _settingsPanel;
-    private GameObject _menuCard;
 
     private void Awake()
     {
@@ -30,13 +30,13 @@ public class MainMenu : MonoBehaviour
 
         FindReferences();
 
-        if (_settingsButton != null)
+        if (_settingsButton != null && _settingsButton.onClick.GetPersistentEventCount() == 0)
         {
             _settingsButton.onClick.RemoveListener(OpenSettings);
             _settingsButton.onClick.AddListener(OpenSettings);
         }
 
-        if (_applyPolishedTheme)
+        if (_applyPolishedTheme && _menuCard == null)
         {
             ApplyPolishedTheme();
         }
@@ -70,8 +70,12 @@ public class MainMenu : MonoBehaviour
 
     private T FindChildComponent<T>(string childName) where T : Component
     {
-        Transform t = transform.Find(childName);
-        return t != null ? t.GetComponent<T>() : null;
+        foreach (T comp in GetComponentsInChildren<T>(true))
+        {
+            if (comp.gameObject.name == childName)
+                return comp;
+        }
+        return null;
     }
 
     private void ApplyPolishedTheme()
