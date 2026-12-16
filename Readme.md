@@ -2,14 +2,10 @@
 
 Bu proje, **Unity** oyun motoru üzerinde geliştirilen çok ajanlı (multi-agent) 3B savaş-yarış (combat racing) oyunu ile **Python (PyTorch)** tabanlı Derin Q-Ağı (**Double DQN**) yapay zekâ sunucusunun **TCP/IP soket protokolü** üzerinden gerçek zamanlı olarak haberleştiği hibrit bir otonom sürüş sistemidir.
 
----
-
 ## 🔗 Hızlı Erişim Bağlantıları
 
-* **🎮 Oynanabilir Oyun (Build / İndirme Bağlantısı):** [Oyunu İndir ve Oyna](https://github.com/mustafamrtt/gameproject/releases) *(Güncel sürüm bağlantınızı buraya ekleyebilirsiniz)*
-* **🎬 Oynanış Videosu (Gameplay):** [Oynanış Videosunu İzle](https://www.youtube.com/) *(YouTube / Drive video bağlantınızı buraya ekleyebilirsiniz)*
-
----
+* **🎮 Oynanabilir Oyun (Build / İndirme Bağlantısı):** [Oyunu İndir ve Oyna](https://github.com/mustafamrtt/gameproject/releases)
+* **🎬 Oynanış Videosu (Gameplay):** [Oynanış Videosunu İzle](https://www.youtube.com/) *(Taslak)*
 
 ## 📖 Oyun Hikayesi ve Oynanış
 
@@ -24,8 +20,6 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
   3. **Yağ Tuzağı (Oil Slick):** Aracın arkasına kaygan yağ birikintisi bırakır; üzerinden geçen rakiplerin kontrolünü kaybedip kendi etrafında dönmesine ($360^\circ$ spin) yol açar.
 * **Oyun Modları:** Kullanıcı ister eğitilmiş yapay zekâ ajanlarına karşı yarışabilir (`test` modu), ister sıfırdan veya mevcut ağırlıklar üzerinden ajanların öğrenme sürecini canlı izleyebilir (`train` modu).
 
----
-
 ## 🖼️ Oyun İçi Görseller
 
 | Pist Başlangıcı ve Yarış Mücadelesi | Yetenek Kullanımı ve Yapay Zekâ Sensörleri |
@@ -37,14 +31,14 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
 ## 1. Teknik Mimari ve Sistem Yapısı
 
 * **Ayrık Mimari (Decoupled Architecture):** Fizik simülasyonu, sensör algılama ve ödül hesaplama işlemleri Unity tarafında yürütülürken; sinir ağı çıkarımı (*inference*), deneyim tekrarı (*Experience Replay*) ve gradyan güncelleme adımları Python sunucusunda gerçekleştirilir.
-* **Çoklu Ajan Toplu İşleme (Batch Multi-Agent RL):** Pistteki tüm yapay zekâ ajanlarının durum vektörleri tek bir JSON paketinde toplanarak sunucuya iletilir; sunucu tüm ajanlar için tek bir toplu ileri yayılım (*batch forward pass*) ile aksiyon üretir.
+* **Çoklu Ajan Toplu İşleme (Batch Multi-Agent RL):** Pistteki tüm yapay zekâ ajanlarının **20 boyutlu durum (state)** vektörleri tek bir JSON paketinde toplanarak sunucuya iletilir; sunucu tüm ajanlar için tek bir toplu ileri yayılım (*batch forward pass*) ile **11 aksiyondan** birini üretir.
 * **Adım Senkronizasyonu:** Eğitim ve test sürecinde deterministik fizik adımları elde etmek amacıyla Unity fizik motoru `SimulationMode.Script` moduna alınarak sunucu yanıtlarına kilitlenir.
 
 ```text
 +-------------------------------------------------------+
 |                   UNITY (C# Client)                   |
 |                                                       |
-|  SpawnManager ──► CarAIAgent[] (Sensörler & Ödül)     |
+|  SpawnManager ──► CarAIAgent[] (20 State & Ödül)      |
 |                         │                             |
 |                 SimulationManager                     |
 |         (Physics.Simulate & Adım Döngüsü)             |
@@ -59,7 +53,7 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
 |                                                       |
 |  server.py (TCP Sunucusu & Paket Ayrıştırıcı)         |
 |      ├──► training.py (Double DQN + ReplayMemory)     |
-|      └──► inference.py (Maskeli Politika Çıkarımı)    |
+|      └──► inference.py (11 Action Maskeli Çıkarım)    |
 +-------------------------------------------------------+
 ```
 
@@ -68,24 +62,22 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
 ## 2. Dizin ve Script Yapısı
 
 ### A. Python AI Backend (`Backend/`)
-
 | Dosya | Görev |
 | :--- | :--- |
 | `server.py` | `127.0.0.1:7000` üzerinde çalışan TCP sunucusudur. `--mode` (`train`/`test`) ve `--model` (`trained`/`untrained`) argümanlarını ayrıştırır, `\n` ayraçlı JSON paketlerini işler ve hazır olduğunda `SERVER_READY` sinyali üretir. |
-| `dqn.py` | 20 girişli durum vektörünü 11 ayrık aksiyonun Q-değerlerine dönüştüren 3 katmanlı Tam Bağlantılı (MLP: `20 -> 128 -> 128 -> 11`, ReLU) sinir ağı mimarisidir. |
+| `dqn.py` | **20 girişli durum (state)** vektörünü **11 ayrık aksiyonun (action)** Q-değerlerine dönüştüren 3 katmanlı Tam Bağlantılı (MLP: `20 -> 128 -> 128 -> 11`, ReLU) sinir ağı mimarisidir. |
 | `experience.py` | Maksimum $100.000$ geçiş kapasiteli (`deque`) deneyim tekrarı belleği (`ReplayMemory`) yapısını içerir. |
 | `training.py` | Double DQN algoritması, yumuşak hedef ağ güncellemesi ($\tau = 0.005$), $\epsilon$-greedy keşif stratejisi, geçersiz aksiyon maskeleme ve otomatik checkpoint kaydı (`checkpoint.pth`, `trained.pth`) işlemlerini yürütür. |
 | `inference.py` | Eğitim tamamlandıktan sonra `trained.pth` veya `untrained.pth` ağırlıklarını yükleyerek maskeli açgözlü (*greedy*) politika ile aksiyon tahmini yapar. |
 | `server.spec` | Python sunucusunu bağımsız çalıştırılabilir `server.exe` haline getirmek için kullanılan PyInstaller yapılandırma dosyasıdır. |
 
 ### B. Unity Simülasyon ve Oyun Sistemleri (`Assets/Scripts/`)
-
 | Dosya | Görev |
 | :--- | :--- |
 | `SimulationManager.cs` | Bağlantı durumuna göre fizik modunu (`FixedUpdate` $\leftrightarrow$ `Script`) yönetir, ajan gözlemlerini toplar, sunucuya gönderir ve gelen aksiyonları `_actionRepeat` adımı boyunca fizik motoruna uygular. |
 | `PythonServerLauncher.cs` | Oyun/eğitim başladığında arka planda `server.exe` sürecini başlatır, `SERVER_READY` çıktısını bekler ve TCP istemcisini bağlar. |
 | `Client.cs` & `ProtocolModels.cs` | Asenkron TCP soket yönetimi (`ConnectWithRetryAsync`, `SendBatchObservationAsync`), `SemaphoreSlim` tabanlı iş parçacığı güvenliği ve JSON veri paketlerini (`ObservationPacket`, `BatchObservationPacket`, `ActionPacket`, `BatchActionPacket`) tanımlar. |
-| `CarAIAgent.cs` | 20 boyutlu durum vektörünü derler, adım bazlı ve olaya dayalı ödül/ceza hesaplamalarını yapar, terminal durumları (`OffTrack`, `ReverseTimeout`, `CheckpointTimeout`) denetler ve bölüm sıfırlama (`ResetAgent`) işlemlerini yönetir. |
+| `CarAIAgent.cs` | **20 boyutlu durum (state)** vektörünü derler, adım bazlı ve olaya dayalı ödül/ceza hesaplamalarını yapar, terminal durumları (`OffTrack`, `ReverseTimeout`, `CheckpointTimeout`) denetler ve bölüm sıfırlama (`ResetAgent`) işlemlerini yönetir. |
 | `CarSensors.cs` | 7 yönlü kenar ışın taraması (raycast) ve pist spline yönelimine göre işaretli mesafe hesabı, tekerlek pist dışı oranı, ileri hız normalizasyonu ve yakın rakip/pickup/yağ taraması yapar. |
 | `CarController.cs` | Hıza duyarlı direksiyon yumuşatma (`_steerFadeSpeed`), motor/fren torku dağılımı ve 3 aktif yeteneğin (Lazer, Güdümlü Bomba, Yağ) kullanım mantığını yürütür. |
 | `CheckpointTracker.cs` & `GameManager.cs` | Spline üzerindeki checkpoint'leri sıralar, düzlem geçişi ve tetikleyici kontrolleriyle tur/checkpoint takibi yapar, eğitimde rastgele başlangıç noktası üretir. |
@@ -98,10 +90,9 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
 
 ## 3. Yapay Zekâ Modeli ve Matematiksel Formülasyon
 
-### A. Durum Uzayı (State Space — $\mathbb{R}^{20}$)
-
+### A. Durum Uzayı (State Space — 20 Boyut, $\mathbb{R}^{20}$)
 | İndeks | Değişken | Aralık | Açıklama |
-| :--- | :--- | :--- | :--- |
+| :---: | :--- | :---: | :--- |
 | `[0..6]` | Kenar Mesafe Sensörleri | $[-1, 1]$ | Saat yönünde 7 raycast; $0$: engel yok, $\pm 1$: çarpışma yakınlığı (spline merkezine göre işaretli). |
 | `[7]` | Normalize İleri Hız | $[-1, 1]$ | Aracın ileri yönündeki hızının maksimum hıza ($35\text{ m/s}$) oranı. |
 | `[8]` | Pist Dışı Tekerlek Oranı | $[0, 1]$ | `Ground` etiketli zemine temas eden tekerlek sayısı / $4$. |
@@ -111,9 +102,8 @@ Yakın gelecekte otonom sürüş teknolojilerinin sınırlarını test etmek ama
 | `[16..17]` | En Yakın Yetenek Kutusu | $[-1, 1]$ | Ajanın elinde yetenek yoksa en yakın `Pickup` objesinin göreli $(X, Z)$ konumu. |
 | `[18..19]` | En Yakın Yağ Tuzağı | $[-1, 1]$ | Çevredeki en yakın `Oil` tehlikesinin göreli $(X, Z)$ konumu. |
 
-### B. Aksiyon Uzayı ve Maskeleme (Action Space — $|\mathcal{A}| = 11$)
-
-Ajan 11 ayrık aksiyondan birini seçer: `[Direksiyon, Gaz/Fren, Yetenek ID]`
+### B. Aksiyon Uzayı ve Maskeleme (Action Space — 11 Ayrık Aksiyon, $|\mathcal{A}| = 11$)
+Ajan **11 ayrık aksiyondan** birini seçer: `[Direksiyon, Gaz/Fren, Yetenek ID]`
 
 | ID | Vektör | Açıklama | ID | Vektör | Açıklama |
 | :---: | :--- | :--- | :---: | :--- | :--- |
@@ -127,12 +117,10 @@ Ajan 11 ayrık aksiyondan birini seçer: `[Direksiyon, Gaz/Fren, Yetenek ID]`
 > **Aksiyon Maskeleme (Action Masking):** Sinir ağının çıkış katmanında, envanterde bulunmayan yetenek aksiyonları (`8, 9, 10`) ve araç durma noktasındayken geri gitmesini önlemek amacıyla fren aksiyonları (`3, 6, 7`) $-\infty$ (`-1e9`) ile maskelenir.
 
 ### C. Ödül Fonksiyonu (Reward Shaping)
-
 * **İlerleme ve Hız Ödülleri:** Bir sonraki checkpoint'e yaklaşma miktarı ($\Delta d \cdot 0.12$), checkpoint geçişi ($+2.0$), tam tur tamamlama ($+10.0$), pist içinde ileri yönlü hız ($v \cdot \cos\theta \cdot 0.015$) ve yetenek kutusu toplama ($+0.25$).
 * **Cezalar ve Terminal Durumlar:** Adım başına zaman cezası ($-0.005$), ani direksiyon salınımı ($-|\Delta \text{steer}| \cdot 0.01$), checkpoint'ten uzaklaşma ($\Delta d \cdot 0.20$), duvar yakınlığı uyarısı, kısmi pist dışı sürüş ($-0.12 \cdot \text{oran}$), yağ tuzağına yakalanma ($-0.40$) ve bölüm sonlandırıcı cezalar (`OffTrack`: $-5.0$, `ReverseTimeout`: $-5.0$, `CheckpointTimeout`: $-4.0$).
 
 ### D. Double DQN Eğitim Hiperparametreleri
-
 * **Algoritma:** Double DQN + Huber Loss (`SmoothL1Loss`) + Gradyan Kırpma (`clip_grad_value_ = 100`)
 * **Optimizasyon:** AdamW (`amsgrad=True`), Öğrenme Oranı $\alpha = 3 \times 10^{-4}$, İndirgeme Faktörü $\gamma = 0.99$
 * **Hedef Ağ Güncellemesi:** Polyak Averaging ($\tau = 0.005$)
