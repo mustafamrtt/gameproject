@@ -10386,6 +10386,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 590151e95e628104da87b0325d7f57d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaceManager
+  _maxLap: 3
+  _ignoreInTrainingMode: 1
+  _mainMenuSceneName: MainMenu
+  _returnToMenuDelay: 0
 --- !u!4 &1280511430
 Transform:
   m_ObjectHideFlags: 0
@@ -16289,7 +16293,7 @@ MonoBehaviour:
   _simulationManager: {fileID: 195875951}
   _playerPrefab: {fileID: 4810912518991602691, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
   _agentPrefab: {fileID: 7146478848026358747, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
-  _agentCount: 8
+  _agentCount: 6
   _gridColumns: 2
   _startBackOffset: 5
   _rowSpacing: 5
@@ -16300,11 +16304,11 @@ MonoBehaviour:
   - {fileID: 9002884081004455461, guid: a97c4542aecc5b747ab206f5c10c1f0a, type: 3}
   - {fileID: 4244544703068471477, guid: b44e80c0952e9aa4d903a268a255e3b0, type: 3}
   - {fileID: 2015827932680211255, guid: 1cce68d6111519f498a6da2477774b52, type: 3}
-  _skillDensity: 0.03
+  _skillDensity: 1
   _slotsPerCheckpoint: 3
   _roadWidth: 7
   _edgeMargin: 1
-  _lateralOffset: 3.5
+  _lateralOffset: 0
   _spawnHeight: 0.5
   _initialSpawnDelay: 5
   _respawnCooldown: 5

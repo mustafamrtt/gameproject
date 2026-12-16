@@ -5,7 +5,7 @@ Bu proje, **Unity** oyun motoru üzerinde geliştirilen çok ajanlı (multi-agen
 ## 🔗 Hızlı Erişim Bağlantıları
 
 * **🎮 Oynanabilir Oyun (Build / İndirme Bağlantısı):** [Oyunu İndir ve Oyna](https://github.com/mustafamrtt/gameproject/releases)
-* **🎬 Oynanış Videosu (Gameplay):** [Oynanış Videosunu İzle](https://www.youtube.com/) *(Taslak)*
+* **🎬 Oynanış Videosu (Gameplay):** [Oynanış Videosunu İzle](https://drive.google.com/file/d/1SZLIkTjlzNxNOyL0dW7_athCEy2t-2cZ/view?usp=sharing)
 
 ## 📖 Oyun Hikayesi ve Oynanış
 

@@ -26,7 +26,7 @@ public class RaceManager : MonoBehaviour
     }
 
     [Header("Race Settings")]
-    [SerializeField, Min(1)] private int _maxLap = 3;
+    [SerializeField, Min(1)] private int _maxLap = 7;
     [SerializeField] private bool _ignoreInTrainingMode = true;
     [SerializeField] private string _mainMenuSceneName = "MainMenu";
     [SerializeField, Min(0f)] private float _returnToMenuDelay = 0f;
