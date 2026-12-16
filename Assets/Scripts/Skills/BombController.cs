@@ -13,8 +13,9 @@ public class BombController : ProjectileController
         _withAudio = true;
     }
 
-    private void Start()
+    protected override void Start()
     {
+        base.Start();
         Destroy(gameObject, _lifeTime);
 
         if (target)
