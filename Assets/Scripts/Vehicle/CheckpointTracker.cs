@@ -139,7 +139,7 @@ public class CheckpointTracker : MonoBehaviour
 
     public bool ResetToRandomCheckpoint(float spawnY, out Vector3 spawnPos, out Quaternion spawnRot)
     {
-        return ResetToRandomCheckpoint(spawnY, 0f, 3.8f, 5.5f, out spawnPos, out spawnRot);
+        return ResetToRandomCheckpoint(spawnY, 0f, 2.0f, 3.0f, out spawnPos, out spawnRot);
     }
 
     public bool ResetToRandomCheckpoint(
@@ -212,12 +212,12 @@ public class CheckpointTracker : MonoBehaviour
             float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
             float dist = UnityEngine.Random.Range(Mathf.Min(offTrackMinOffset, offTrackMaxOffset), Mathf.Max(offTrackMinOffset, offTrackMaxOffset));
             lateralOffset = side * dist;
-            float yawJitter = UnityEngine.Random.Range(-35f, 35f);
+            float yawJitter = UnityEngine.Random.Range(-15f, 15f);
             spawnRot *= Quaternion.Euler(0f, yawJitter, 0f);
         }
         else
         {
-            lateralOffset = UnityEngine.Random.Range(-1.2f, 1.2f);
+            lateralOffset = UnityEngine.Random.Range(-0.6f, 0.6f);
         }
 
         float y = float.IsNaN(spawnY) ? cpCenter.y + 0.5f : spawnY;
