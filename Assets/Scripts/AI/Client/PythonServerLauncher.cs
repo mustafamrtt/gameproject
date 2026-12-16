@@ -5,39 +5,57 @@ using System.Threading.Tasks;
 using TcpAiClient;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
+
 public class PythonServerLauncher : MonoBehaviour
 {
     [Header("Ayarlar")]
     [Tooltip("Sanal ortamdaki python.exe yolu veya paketlenmiş server.exe yolu")]
-    [SerializeField] string pythonPath = @"C:\...\venv\Scripts\python.exe";
+    [SerializeField] private string pythonPath = @"C:\...\venv\Scripts\python.exe";
     public float startupTimeoutSeconds = 15f;
 
-    [SerializeField] Client _client;
+    [SerializeField] private Client _client;
 
     private Process _pythonProcess;
-
+    private bool _isStarting;
 
     private async void Start()
     {
         await StartServerAndConnect(ServerConfig.SelectedMode, ServerConfig.SelectedModel);
     }
-    // GUI butonlarından veya Start() içinden çağırabilirsin
+
     public async Task StartServerAndConnect(string mode, string model)
     {
-        bool isReady = await StartServerAsync(mode, model);
+        if (_isStarting) return;
+        _isStarting = true;
 
-        if (isReady)
+        try
         {
+<<<<<<< Updated upstream
             if (_client != null && !_client.IsConnected)
             {
                 Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
                 await _client.ConnectAsync(_client.getHostname(), _client.getPort());
+=======
+            bool isReady = await StartServerAsync(mode, model);
+
+            if (isReady)
+            {
+                Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
+                if (_client != null)
+                {
+                    await _client.ConnectAsync(_client.getHostname(), _client.getPort());
+                }
+            }
+            else
+            {
+                Debug.LogError("Python sunucusu başlatılamadı veya zaman aşımına uğradı.");
+                StopServer();
+>>>>>>> Stashed changes
             }
         }
-        else
+        finally
         {
-            Debug.LogError("Python sunucusu başlatılamadı veya zaman aşımına uğradı.");
-            StopServer();
+            _isStarting = false;
         }
     }
 
@@ -48,7 +66,6 @@ public class PythonServerLauncher : MonoBehaviour
         string backendDir = Path.Combine(Application.streamingAssetsPath, "Backend");
         string exePath = Path.Combine(backendDir, "server.exe");
         var readyTcs = new TaskCompletionSource<bool>();
-
 
         ProcessStartInfo startInfo = new ProcessStartInfo
         {
@@ -67,7 +84,6 @@ public class PythonServerLauncher : MonoBehaviour
             EnableRaisingEvents = true
         };
 
-        // Python stdout satırlarını dinle
         _pythonProcess.OutputDataReceived += (sender, e) =>
         {
             if (string.IsNullOrEmpty(e.Data)) return;
@@ -80,7 +96,6 @@ public class PythonServerLauncher : MonoBehaviour
             }
         };
 
-        // Python hatalarını Unity Console'a yaz
         _pythonProcess.ErrorDataReceived += (sender, e) =>
         {
             if (string.IsNullOrEmpty(e.Data)) return;
@@ -95,7 +110,6 @@ public class PythonServerLauncher : MonoBehaviour
             }
         };
 
-        // Sunucu hazır olmadan çökerse timeout beklemeden çık
         _pythonProcess.Exited += (sender, e) =>
         {
             readyTcs.TrySetResult(false);
@@ -113,7 +127,6 @@ public class PythonServerLauncher : MonoBehaviour
             return false;
         }
 
-        // SERVER_READY sinyali ile timeout arasında yarış
         Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(startupTimeoutSeconds));
         Task completedTask = await Task.WhenAny(readyTcs.Task, timeoutTask);
 
