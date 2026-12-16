@@ -419,6 +419,9 @@ public class CheckpointTracker : MonoBehaviour
 
     private void AdvanceCheckpoint(int steps, int count)
     {
+        if (!_raceStarted)
+            _raceStarted = true;
+
         _currentCheckpointIndex += steps;
         while (_currentCheckpointIndex >= count)
         {
@@ -426,5 +429,9 @@ public class CheckpointTracker : MonoBehaviour
             _currentLap++;
         }
         OnCheckpointPassed?.Invoke();
+    }
+    private void FixedUpdate()
+    {
+        TryAdvanceIfPassedByPlane();
     }
 }

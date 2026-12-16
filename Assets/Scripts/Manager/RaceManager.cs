@@ -48,15 +48,34 @@ public class RaceManager : MonoBehaviour
 
     public void RegisterVehicles()
     {
-        foreach (var entry in _standings)
+        foreach (var existing in _standings)
         {
-            if (entry.Tracker != null)
-                entry.Tracker.OnCheckpointPassed -= entry.MarkCheckpoint;
+            if (existing.Tracker != null)
+                existing.Tracker.OnCheckpointPassed -= existing.MarkCheckpoint;
         }
 
         _standings.Clear();
-        foreach (var tracker in FindObjectsByType<CheckpointTracker>(FindObjectsSortMode.None))
+
+        bool isTrainingMode = _ignoreInTrainingMode &&
+            string.Equals(ServerConfig.SelectedMode?.Trim(), "train", StringComparison.OrdinalIgnoreCase);
+
+        var trackers = FindObjectsByType<CheckpointTracker>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
+
+        foreach (var tracker in trackers)
         {
+            if (tracker == null) continue;
+
+            // Eğitim modunda kapalı olan Player aracını listeye alma
+            if (isTrainingMode && tracker.CompareTag("Player"))
+                continue;
+
+            // Diğer pasif objeleri atla (Player hariç)
+            if (!tracker.gameObject.activeInHierarchy && !tracker.CompareTag("Player"))
+                continue;
+
             var entry = new VehicleEntry(tracker);
             tracker.OnCheckpointPassed += entry.MarkCheckpoint;
             _standings.Add(entry);
@@ -136,7 +155,7 @@ public class RaceManager : MonoBehaviour
     private int CompareEntries(VehicleEntry a, VehicleEntry b)
     {
         int lapCmp = b.Lap.CompareTo(a.Lap);
-        if (lapCmp != 0) return lapCmp;
+        if (cpCmpIsZero(lapCmp, out int result)) return result;
 
         int cpCmp = b.Tracker.CurrentCheckpointIndex.CompareTo(a.Tracker.CurrentCheckpointIndex);
         if (cpCmp != 0) return cpCmp;
@@ -144,6 +163,12 @@ public class RaceManager : MonoBehaviour
         float distA = GetDistanceToNextCheckpoint(a.Tracker);
         float distB = GetDistanceToNextCheckpoint(b.Tracker);
         return distA.CompareTo(distB);
+    }
+
+    private static bool cpCmpIsZero(int cmp, out int result)
+    {
+        result = cmp;
+        return cmp != 0;
     }
 
     private float GetDistanceToNextCheckpoint(CheckpointTracker tracker)
