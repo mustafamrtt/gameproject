@@ -64,7 +64,10 @@ public class SimulationManager : MonoBehaviour
             return;
         }
 
-        if (_autoConnectOnStart && !client.IsConnected)
+        var launcher = FindFirstObjectByType<PythonServerLauncher>();
+        bool launcherHandlesConnection = launcher != null && launcher.isActiveAndEnabled;
+
+        if (_autoConnectOnStart && !launcherHandlesConnection && !client.IsConnected)
         {
             bool connected = await client.ConnectWithRetryAsync(
                 client.getHostname(),
