@@ -274,7 +274,7 @@ public class MainMenu : MonoBehaviour
         ServerConfig.SetFromDropdownTexts(modeText, modelText);
         Debug.Log($"ServerConfig ayarlandı -> Mode: {ServerConfig.SelectedMode}, Model: {ServerConfig.SelectedModel}");
 
-        SceneManager.LoadScene("test_track");
+        SceneManager.LoadScene("track_0");
     }
 
     public void ExitGame()
