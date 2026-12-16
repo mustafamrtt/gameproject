@@ -3719,6 +3719,59 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
+--- !u!1 &2036652762
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2036652764}
+  - component: {fileID: 2036652763}
+  m_Layer: 0
+  m_Name: MainMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2036652763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2036652762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d70d3b750663d27459c023724c6b99e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenu
+  _modelDropdown: {fileID: 589083744}
+  _modeDropdown: {fileID: 770372149}
+  _startButton: {fileID: 1652596551}
+  _settingsButton: {fileID: 1726301700}
+  _exitButton: {fileID: 1586404637}
+  _menuCard: {fileID: 2073024752}
+  _applyPolishedTheme: 1
+  _titleText: KART AI RACING
+  _subtitleText: DEEP Q-LEARNING TRACK
+--- !u!4 &2036652764
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2036652762}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -41.64996, y: -0.1, z: 5.83623}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2058354504
 GameObject:
   m_ObjectHideFlags: 0
@@ -3850,6 +3903,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   _modelDropdown: {fileID: 0}
   _modeDropdown: {fileID: 0}
+  _startButton: {fileID: 0}
+  _settingsButton: {fileID: 0}
+  _exitButton: {fileID: 0}
+  _menuCard: {fileID: 0}
+  _applyPolishedTheme: 1
+  _titleText: KART AI RACING
+  _subtitleText: DEEP Q-LEARNING TRACK
 --- !u!1 &2130378928
 GameObject:
   m_ObjectHideFlags: 0
@@ -4024,3 +4084,4 @@ SceneRoots:
   - {fileID: 472258300}
   - {fileID: 493645275}
   - {fileID: 2130378931}
+  - {fileID: 2036652764}
