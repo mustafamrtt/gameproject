@@ -36,6 +36,7 @@ public class CarAIAgent : MonoBehaviour
     [SerializeField] private float _reverseTimeout = 3.0f;
     [SerializeField] private float _offTrackTimeout = 5.0f;
     [SerializeField] private float _stuckTimeout = 6.0f;
+    [SerializeField] private bool _allowOffTrackRecoveryInTraining = false;
     [SerializeField] private bool _randomizeSpawnOnReset = false;
     [SerializeField, Range(0f, 1f)] private float _offTrackSpawnChance = 0.25f;
     [SerializeField] private float _offTrackSpawnMinOffset = 2.0f;
@@ -184,8 +185,10 @@ public class CarAIAgent : MonoBehaviour
         float offTrackRatio = _states[8];
         float forwardSpeed = _states[7];
         float cpRelZ = _states[12];
+        bool isTrainingMode = ServerConfig.SelectedMode == "train";
+        bool useStrictOffTrack = isTrainingMode && !_allowOffTrackRecoveryInTraining;
 
-        // 3. Checkpoint'e yaklaşma / uzaklaşma (pist dışında da yola/checkpoint'e dönüşü yönlendirir)
+        // 3. Checkpoint'e yaklaşma / uzaklaşma
         float currDist = _checkpointTracker != null ? _checkpointTracker.GetDistanceToNextCheckpoint() : -1f;
         if (currDist >= 0f)
         {
@@ -194,8 +197,14 @@ public class CarAIAgent : MonoBehaviour
                 float deltaDist = Mathf.Clamp(_prevCheckpointDistance - currDist, -5f, 5f);
                 if (deltaDist > 0f)
                 {
-                    float progressWeight = offTrackRatio < 0.5f ? 0.12f : 0.08f;
-                    _pendingReward += deltaDist * progressWeight;
+                    if (offTrackRatio < 0.5f)
+                    {
+                        _pendingReward += deltaDist * 0.12f;
+                    }
+                    else if (!useStrictOffTrack)
+                    {
+                        _pendingReward += deltaDist * 0.08f;
+                    }
                 }
                 else if (deltaDist < 0f)
                 {
@@ -242,24 +251,27 @@ public class CarAIAgent : MonoBehaviour
             _pendingReward -= offTrackRatio * 0.12f;
         }
 
-        if (offTrackRatio >= 1.0f)
+        if (!useStrictOffTrack)
         {
-            if (!_wasFullyOffTrack)
+            if (offTrackRatio >= 1.0f)
             {
-                _wasFullyOffTrack = true;
-                _pendingReward -= 2.0f;
+                if (!_wasFullyOffTrack)
+                {
+                    _wasFullyOffTrack = true;
+                    _pendingReward -= 2.0f;
+                }
+                _pendingReward -= 0.08f;
+                _offTrackTimer += dt;
             }
-            _pendingReward -= 0.08f;
-            _offTrackTimer += dt;
-        }
-        else if (offTrackRatio <= 0.25f)
-        {
-            if (_wasFullyOffTrack)
+            else if (offTrackRatio <= 0.25f)
             {
-                _pendingReward += 1.0f;
-                _wasFullyOffTrack = false;
+                if (_wasFullyOffTrack)
+                {
+                    _pendingReward += 1.0f;
+                    _wasFullyOffTrack = false;
+                }
+                _offTrackTimer = 0f;
             }
-            _offTrackTimer = 0f;
         }
 
         if (forwardSpeed < -0.05f)
@@ -273,12 +285,17 @@ public class CarAIAgent : MonoBehaviour
 
         _timeSinceLastCheckpoint += dt;
 
-        bool isTrainingMode = ServerConfig.SelectedMode == "train";
-
         if (isTrainingMode)
         {
-            // 7. Eğitimde terminal cezalar (ajan pist dışından dönmek için _offTrackTimeout süre alır)
-            if (_offTrackTimer >= _offTrackTimeout)
+            // 7. Eğitimde terminal cezalar (Aşama 1: anında OffTrack reset; Aşama 2: _offTrackTimeout kurtarma süresi)
+            if (useStrictOffTrack && offTrackRatio >= 1.0f)
+            {
+                _pendingReward -= 5.0f;
+                IsDone = true;
+                LastDoneReason = "OffTrack";
+                Debug.Log($"[CarAIAgent:{name}] Reset sebebi: OffTrack (wheels={offTrackRatio:F2}, cpIdx={CurrentCheckpointIndex})");
+            }
+            else if (!useStrictOffTrack && _offTrackTimer >= _offTrackTimeout)
             {
                 _pendingReward -= 5.0f;
                 IsDone = true;
@@ -474,7 +491,9 @@ public class CarAIAgent : MonoBehaviour
         Vector3 targetPos = _startPosition;
         Quaternion targetRot = _startRotation;
 
-        float offTrackChance = ServerConfig.SelectedMode == "train" ? _offTrackSpawnChance : 0f;
+        float offTrackChance = (ServerConfig.SelectedMode == "train" && _allowOffTrackRecoveryInTraining)
+            ? _offTrackSpawnChance
+            : 0f;
 
         if (_randomizeSpawnOnReset && _checkpointTracker != null &&
             _checkpointTracker.ResetToRandomCheckpoint(
