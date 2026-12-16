@@ -3139,7 +3139,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
   _carController: {fileID: 8149147095049010671}
-  _rayLength: 10
+  _rayLength: 5
   _scanLength: 5
   _frontSensorIndices: 020000000300000004000000
   _checkpointTimeout: 8

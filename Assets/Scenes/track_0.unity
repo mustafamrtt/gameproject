@@ -15317,7 +15317,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1888239124}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4995054de2dd484468dfe53b3a1c850f, type: 3}
   m_Name: 
@@ -16289,7 +16289,7 @@ MonoBehaviour:
   _simulationManager: {fileID: 195875951}
   _playerPrefab: {fileID: 4810912518991602691, guid: 47aa540103d7bc146b6e13dc68b3706d, type: 3}
   _agentPrefab: {fileID: 7146478848026358747, guid: ac01a9bf1cc34ea4886d7d0ddcc27e1a, type: 3}
-  _agentCount: 5
+  _agentCount: 8
   _gridColumns: 2
   _startBackOffset: 5
   _rowSpacing: 5

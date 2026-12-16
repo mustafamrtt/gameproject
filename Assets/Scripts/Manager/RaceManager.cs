@@ -23,10 +23,24 @@ public class RaceManager : MonoBehaviour
         public void MarkCheckpoint() => LastCheckpointTimestamp = Time;
     }
 
+    [Header("Race Settings")]
+    [SerializeField, Min(1)] private int _maxLap = 3;
+    [SerializeField] private bool _ignoreInTrainingMode = true;
+
     private readonly List<VehicleEntry> _standings = new();
     public IReadOnlyList<VehicleEntry> Standings => _standings;
 
-    private void Start() => RegisterVehicles();
+    public int MaxLap => _maxLap;
+    public bool IsGameOver { get; private set; }
+    public VehicleEntry Winner { get; private set; }
+    public event Action<VehicleEntry> OnRaceFinished;
+
+    private void Start()
+    {
+        IsGameOver = false;
+        Winner = null;
+        RegisterVehicles();
+    }
 
     public void RegisterVehicles()
     {
@@ -47,6 +61,8 @@ public class RaceManager : MonoBehaviour
 
     private void Update()
     {
+        if (IsGameOver) return;
+
         if (_standings.Count == 0)
         {
             RegisterVehicles();
@@ -61,6 +77,24 @@ public class RaceManager : MonoBehaviour
         }
 
         _standings.Sort(CompareEntries);
+
+        bool isTrainingMode = _ignoreInTrainingMode &&
+            string.Equals(ServerConfig.SelectedMode?.Trim(), "train", StringComparison.OrdinalIgnoreCase);
+
+        if (!isTrainingMode && _standings.Count > 0 && _standings[0].Lap >= _maxLap)
+        {
+            FinishRace(_standings[0]);
+        }
+    }
+
+    private void FinishRace(VehicleEntry winner)
+    {
+        if (IsGameOver) return;
+
+        IsGameOver = true;
+        Winner = winner;
+        Time.timeScale = 0f;
+        OnRaceFinished?.Invoke(winner);
     }
 
     private int CompareEntries(VehicleEntry a, VehicleEntry b)

@@ -14,7 +14,7 @@ public class ProjectileController : MonoBehaviour
     // Varsayılan ileri eksen (LaserController için transform.up)
     protected virtual Vector3 ForwardDirection => transform.up;
 
-    protected void Start()
+    protected virtual void Start()
     {
         _initialPosition = transform.position;
     }
