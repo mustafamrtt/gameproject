@@ -1,15 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using TcpAiClient;
 using UnityEngine;
 
 public class SimulationManager : MonoBehaviour
 {
-
     [SerializeField] private CarAIAgent[] _agents;
-
     [SerializeField] private Client client;
+
+    [Header("Connection")]
+    [SerializeField] private bool _autoConnectOnStart = true;
+    [SerializeField, Min(1f)] private float _connectTimeoutSeconds = 15f;
 
     [Header("Simulation Speed")]
     [SerializeField] private bool _fastSimulation = false;
@@ -43,19 +46,52 @@ public class SimulationManager : MonoBehaviour
         _agents = combined.ToArray();
     }
 
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    async void Start()
+    private async void Start()
     {
-        Physics.simulationMode = SimulationMode.Script;
-        await Loop();
-    }
+        // Bağlantı kurulana kadar normal fizik aktif kalsın (araçlar havada asılı kalmaz)
+        Physics.simulationMode = SimulationMode.FixedUpdate;
 
-    // Update is called once per frame
-    private async Task Loop()
-    {
         var token = destroyCancellationToken;
 
+        if (client == null)
+        {
+            client = FindFirstObjectByType<Client>();
+        }
+
+        if (client == null)
+        {
+            Debug.LogError("[SimulationManager] Sahnede TcpAiClient.Client bileşeni bulunamadı!");
+            return;
+        }
+
+        if (_autoConnectOnStart && !client.IsConnected)
+        {
+            bool connected = await client.ConnectWithRetryAsync(
+                client.getHostname(),
+                client.getPort(),
+                _connectTimeoutSeconds,
+                token);
+
+            await Awaitable.MainThreadAsync();
+
+            if (!connected)
+            {
+                Debug.LogError("[SimulationManager] Python AI sunucusuna bağlanılamadı. Normal fizik modunda devam ediliyor.");
+                return;
+            }
+        }
+
+        await Loop(token);
+    }
+
+    private void OnDestroy()
+    {
+        // Sahne değişiminde fiziği varsayılan moda geri döndür
+        Physics.simulationMode = SimulationMode.FixedUpdate;
+    }
+
+    private async Task Loop(CancellationToken token)
+    {
         try
         {
             while (!token.IsCancellationRequested)
@@ -67,10 +103,20 @@ public class SimulationManager : MonoBehaviour
                 }
 
                 var agents = _agents;
-                if (client == null || agents == null || agents.Length == 0 || !client.IsConnected)
+                if (client == null || !client.IsConnected || agents == null || agents.Length == 0)
                 {
+                    if (Physics.simulationMode != SimulationMode.FixedUpdate)
+                    {
+                        Physics.simulationMode = SimulationMode.FixedUpdate;
+                    }
                     await Awaitable.NextFrameAsync(token);
                     continue;
+                }
+
+                // Bağlantı ve ajanlar hazırken manuel fizik adımına geç
+                if (Physics.simulationMode != SimulationMode.Script)
+                {
+                    Physics.simulationMode = SimulationMode.Script;
                 }
 
                 bool isFastMode = _fastSimulation;
@@ -114,11 +160,13 @@ public class SimulationManager : MonoBehaviour
                     };
 
                     BatchActionPacket batchResponse = await client.SendBatchObservationAsync(batchPacket);
+                    await Awaitable.MainThreadAsync();
 
                     if (token.IsCancellationRequested) return;
 
                     if (batchResponse == null || batchResponse.actions == null || batchResponse.actions.Length != validAgents.Count)
                     {
+                        Debug.LogError($"[SimulationManager] Geçersiz veya eksik BatchActionPacket yanıtı alındı. Beklenen ajan: {validAgents.Count}, Gelen: {batchResponse?.actions?.Length ?? -1}");
                         break;
                     }
 
@@ -185,6 +233,11 @@ public class SimulationManager : MonoBehaviour
         catch (OperationCanceledException)
         {
             // Sahne kapanırken normal çıkış
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            Physics.simulationMode = SimulationMode.FixedUpdate;
         }
     }
 }
