@@ -39,7 +39,8 @@ public class SpawnManager : MonoBehaviour
         yield return new WaitUntil(() =>
             GameManager.Instance != null &&
             GameManager.Instance.Checkpoints != null &&
-            GameManager.Instance.Checkpoints.Count > 0);
+            GameManager.Instance.Checkpoints.Count > 0 &&
+            GameManager.Instance.Checkpoints[0] != null);
 
         InitializeCars();
 
@@ -88,6 +89,8 @@ public class SpawnManager : MonoBehaviour
         }
 
         BoxCollider cp0 = GameManager.Instance.Checkpoints[0];
+        if (cp0 == null) return;
+
         Vector3 cp0Center = cp0.transform.TransformPoint(cp0.center);
         float3 localCp0 = _splineContainer.transform.InverseTransformPoint(cp0Center);
 
@@ -159,7 +162,12 @@ public class SpawnManager : MonoBehaviour
 
     private void SpawnRowAtCheckpoint(int checkpointIndex)
     {
-        BoxCollider cp = GameManager.Instance.Checkpoints[checkpointIndex];
+        var checkpoints = GameManager.Instance.Checkpoints;
+        if (checkpointIndex < 0 || checkpointIndex >= checkpoints.Count) return;
+
+        BoxCollider cp = checkpoints[checkpointIndex];
+        if (cp == null) return;
+
         Vector3 center = cp.transform.TransformPoint(cp.center);
 
         Vector3 sideAxis = cp.transform.right;
