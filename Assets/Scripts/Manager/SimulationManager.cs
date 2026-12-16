@@ -170,12 +170,14 @@ public class SimulationManager : MonoBehaviour
                         break;
                     }
 
+                    bool isTrainingMode = ServerConfig.SelectedMode == "train";
+
                     for (int k = 0; k < validAgents.Count; k++)
                     {
                         var agent = validAgents[k];
                         if (agent == null) continue;
 
-                        if (isDoneFlags[k])
+                        if (isTrainingMode && isDoneFlags[k])
                         {
                             agent.ResetAgent();
                         }
@@ -192,7 +194,7 @@ public class SimulationManager : MonoBehaviour
                             for (int k = 0; k < validAgents.Count; k++)
                             {
                                 var agent = validAgents[k];
-                                if (agent == null || isDoneFlags[k]) continue;
+                                if (agent == null || (isTrainingMode && isDoneFlags[k])) continue;
                                 agent.ReapplyHeldMovement();
                             }
                         }
@@ -203,10 +205,10 @@ public class SimulationManager : MonoBehaviour
                         for (int k = 0; k < validAgents.Count; k++)
                         {
                             var agent = validAgents[k];
-                            if (agent == null || isDoneFlags[k]) continue;
+                            if (agent == null || (isTrainingMode && isDoneFlags[k])) continue;
 
                             agent.StepPhysicsFeedback(Time.fixedDeltaTime);
-                            if (agent.IsDone)
+                            if (isTrainingMode && agent.IsDone)
                             {
                                 anyAgentDone = true;
                             }
