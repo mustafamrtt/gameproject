@@ -32,6 +32,7 @@ public class CarAIAgent : MonoBehaviour
 
     [SerializeField] private float _rayLength = 10.0f;
     [SerializeField] private float _scanLength = 5.0f;
+    [SerializeField] private int[] _frontSensorIndices = { 2, 3, 4 };
     [SerializeField] private float _checkpointTimeout = 8f;
     [SerializeField] private float _reverseTimeout = 3.0f;
     [SerializeField] private float _offTrackTimeout = 5.0f;
@@ -214,12 +215,19 @@ public class CarAIAgent : MonoBehaviour
             _prevCheckpointDistance = currDist;
         }
 
-        // 4. Pist içi + checkpoint doğrultusunda küçük hız ödülü; geri hıza sert ceza
+        // 4. Pist içi + checkpoint doğrultusunda hız ödülü; keskin virajda yüksek hız cezası
+        float turnSharpness = Mathf.Max(Mathf.Abs(_currentSteer), Mathf.Clamp01(Mathf.Abs(_states[11]) * 1.5f));
         if (forwardSpeed > 0f)
         {
             if (offTrackRatio <= 0.01f && cpRelZ > 0.1f)
             {
-                _pendingReward += forwardSpeed * Mathf.Clamp01(cpRelZ) * 0.015f;
+                float speedRewardScale = Mathf.Lerp(1f, 0.15f, turnSharpness);
+                _pendingReward += forwardSpeed * Mathf.Clamp01(cpRelZ) * 0.015f * speedRewardScale;
+            }
+
+            if (turnSharpness > 0.5f && forwardSpeed > 0.6f)
+            {
+                _pendingReward -= (turnSharpness - 0.5f) * (forwardSpeed - 0.6f) * 0.18f;
             }
         }
         else if (forwardSpeed < -0.05f)
@@ -233,16 +241,35 @@ public class CarAIAgent : MonoBehaviour
             _pendingReward -= 0.02f;
         }
 
-        // 5. Kenar / duvar yakınlığı uyarısı (raycast [0..6] çok yakınsa pist ortasına çek)
+        // 5. Ön sensör yakınlığı + yüksek hız cezası ve kenar yakınlığı uyarısı
         float maxEdgeProximity = 0f;
         for (int i = 0; i < 7; i++)
         {
             float absEdge = Mathf.Abs(_states[i]);
             if (absEdge > maxEdgeProximity) maxEdgeProximity = absEdge;
         }
-        if (maxEdgeProximity > 0.75f)
+
+        float frontProximity = 0f;
+        if (_frontSensorIndices != null)
         {
-            _pendingReward -= (maxEdgeProximity - 0.75f) * 0.08f;
+            for (int i = 0; i < _frontSensorIndices.Length; i++)
+            {
+                int idx = _frontSensorIndices[i];
+                if (idx >= 0 && idx < 7)
+                {
+                    float absFront = Mathf.Abs(_states[idx]);
+                    if (absFront > frontProximity) frontProximity = absFront;
+                }
+            }
+        }
+
+        if (frontProximity > 0.35f && forwardSpeed > 0.5f)
+        {
+            _pendingReward -= (frontProximity - 0.35f) * forwardSpeed * 0.25f;
+        }
+        else if (maxEdgeProximity > 0.70f)
+        {
+            _pendingReward -= (maxEdgeProximity - 0.70f) * 0.12f;
         }
 
         // 6. Kısmi pist dışı uyarısı ve tam pist dışı kurtarma mekaniği
@@ -542,7 +569,6 @@ public class CarAIAgent : MonoBehaviour
 
         OnAgentReset?.Invoke(this);
     }
-
 
     private void OnDestroy()
     {

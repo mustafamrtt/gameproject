@@ -3139,11 +3139,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarAIAgent
   _carController: {fileID: 8149147095049010671}
-  _rayLength: 2
+  _rayLength: 10
   _scanLength: 5
+  _frontSensorIndices: 020000000300000004000000
   _checkpointTimeout: 8
   _reverseTimeout: 3
+  _offTrackTimeout: 5
+  _stuckTimeout: 6
+  _allowOffTrackRecoveryInTraining: 0
   _randomizeSpawnOnReset: 0
+  _offTrackSpawnChance: 0.25
+  _offTrackSpawnMinOffset: 2
+  _offTrackSpawnMaxOffset: 3
   _drawTargetCheckpointLine: 1
   _pickupLayer:
     serializedVersion: 2
