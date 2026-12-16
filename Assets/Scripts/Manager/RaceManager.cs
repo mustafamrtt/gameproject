@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class RaceManager : MonoBehaviour
 {
@@ -26,6 +28,8 @@ public class RaceManager : MonoBehaviour
     [Header("Race Settings")]
     [SerializeField, Min(1)] private int _maxLap = 3;
     [SerializeField] private bool _ignoreInTrainingMode = true;
+    [SerializeField] private string _mainMenuSceneName = "MainMenu";
+    [SerializeField, Min(0f)] private float _returnToMenuDelay = 0f;
 
     private readonly List<VehicleEntry> _standings = new();
     public IReadOnlyList<VehicleEntry> Standings => _standings;
@@ -95,6 +99,38 @@ public class RaceManager : MonoBehaviour
         Winner = winner;
         Time.timeScale = 0f;
         OnRaceFinished?.Invoke(winner);
+
+        if (_returnToMenuDelay > 0f)
+        {
+            StartCoroutine(ReturnToMainMenuAfterDelay());
+        }
+        else
+        {
+            ReturnToMainMenu();
+        }
+    }
+
+    private IEnumerator ReturnToMainMenuAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(_returnToMenuDelay);
+        ReturnToMainMenu();
+    }
+
+    private void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+
+        var launcher = FindFirstObjectByType<PythonServerLauncher>();
+        if (launcher != null)
+        {
+            launcher.StopServer();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_mainMenuSceneName))
+        {
+            SceneManager.LoadScene(_mainMenuSceneName);
+        }
     }
 
     private int CompareEntries(VehicleEntry a, VehicleEntry b)
