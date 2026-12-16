@@ -28,8 +28,11 @@ public class PythonServerLauncher : MonoBehaviour
 
         if (isReady)
         {
-            Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
-            await _client.ConnectAsync(_client.getHostname(), _client.getPort());
+            if (_client != null && !_client.IsConnected)
+            {
+                Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
+                await _client.ConnectAsync(_client.getHostname(), _client.getPort());
+            }
         }
         else
         {
