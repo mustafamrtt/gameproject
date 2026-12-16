@@ -50,6 +50,8 @@ public class CheckpointTracker : MonoBehaviour
     // Checkpoint state
     public float[] GetClosestCheckpointPosition()
     {
+        TryAdvanceIfPassedByPlane();
+
         var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
         if (checkpoints == null || checkpoints.Count == 0) return new float[2];
 
@@ -101,6 +103,8 @@ public class CheckpointTracker : MonoBehaviour
 
     public bool TryGetCurrentTargetPosition(out Vector3 targetPos)
     {
+        TryAdvanceIfPassedByPlane();
+
         BoxCollider cp = GetValidCurrentCheckpoint(true);
         if (cp == null)
         {
@@ -346,17 +350,69 @@ public class CheckpointTracker : MonoBehaviour
 
         int count = list.Count;
         int currentIdx = _currentCheckpointIndex;
-        int nextIdx = (currentIdx + 1) % count;
-        BoxCollider next = list[nextIdx];
+        int maxForwardWindow = Mathf.Min(8, Mathf.Max(1, count / 3));
 
-        if (other == current)
+        for (int offset = 0; offset <= maxForwardWindow; offset++)
         {
-            AdvanceCheckpoint(1, count);
+            int idx = (currentIdx + offset) % count;
+            BoxCollider candidate = list[idx];
+            if (candidate != null && candidate.enabled && candidate.gameObject.activeInHierarchy && other == candidate)
+            {
+                AdvanceCheckpoint(offset + 1, count);
+                return;
+            }
         }
-        else if (next != null && next.enabled && next.gameObject.activeInHierarchy && other == next)
+    }
+
+    private void TryAdvanceIfPassedByPlane()
+    {
+        var list = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (list == null || list.Count < 2) return;
+
+        // Tek çağrıda en fazla 2 checkpoint ilerle (tur atlama/hileyi önler)
+        for (int attempt = 0; attempt < 2; attempt++)
         {
-            // 1 checkpoint kıl payı kaçırılıp ileri devam edildiyse hedefin geride donmasını önle
-            AdvanceCheckpoint(2, count);
+            BoxCollider current = GetValidCurrentCheckpoint(false);
+            if (current == null) return;
+
+            int count = list.Count;
+            int currIdx = _currentCheckpointIndex;
+            BoxCollider next = null;
+            for (int step = 1; step <= count; step++)
+            {
+                int idx = (currIdx + step) % count;
+                if (list[idx] != null && list[idx].enabled && list[idx].gameObject.activeInHierarchy)
+                {
+                    next = list[idx];
+                    break;
+                }
+            }
+            if (next == null || next == current) return;
+
+            Vector3 currPos = current.transform.TransformPoint(current.center);
+            Vector3 nextPos = next.transform.TransformPoint(next.center);
+            Vector3 seg = nextPos - currPos;
+            seg.y = 0f;
+            float segLen = seg.magnitude;
+            if (segLen < 0.5f) return;
+
+            Vector3 forward = seg / segLen;
+            Vector3 toCar = transform.position - currPos;
+            toCar.y = 0f;
+
+            float along = Vector3.Dot(toCar, forward);
+            float lateral = (toCar - forward * along).magnitude;
+
+            // Araç mevcut checkpoint düzlemini ileri yönde geçtiyse ve pist koridoru içindeyse (kenardan/çimden geçse bile) ilerlet
+            if (along > 1.5f && along < segLen + 8f && lateral <= 20f)
+            {
+                if (!_raceStarted && currIdx == 0) _raceStarted = true;
+                AdvanceCheckpoint(1, count);
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
