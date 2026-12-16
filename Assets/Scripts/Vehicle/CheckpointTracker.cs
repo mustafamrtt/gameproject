@@ -139,6 +139,17 @@ public class CheckpointTracker : MonoBehaviour
 
     public bool ResetToRandomCheckpoint(float spawnY, out Vector3 spawnPos, out Quaternion spawnRot)
     {
+        return ResetToRandomCheckpoint(spawnY, 0f, 3.8f, 5.5f, out spawnPos, out spawnRot);
+    }
+
+    public bool ResetToRandomCheckpoint(
+        float spawnY,
+        float offTrackSpawnChance,
+        float offTrackMinOffset,
+        float offTrackMaxOffset,
+        out Vector3 spawnPos,
+        out Quaternion spawnRot)
+    {
         var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
         if (checkpoints == null || checkpoints.Count < 2)
         {
@@ -194,12 +205,71 @@ public class CheckpointTracker : MonoBehaviour
             : cp.transform.rotation;
 
         Vector3 right = spawnRot * Vector3.right;
-        float lateralJitter = UnityEngine.Random.Range(-1.2f, 1.2f);
+        bool spawnOffTrack = offTrackSpawnChance > 0f && UnityEngine.Random.value < offTrackSpawnChance;
+        float lateralOffset;
+        if (spawnOffTrack)
+        {
+            float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            float dist = UnityEngine.Random.Range(Mathf.Min(offTrackMinOffset, offTrackMaxOffset), Mathf.Max(offTrackMinOffset, offTrackMaxOffset));
+            lateralOffset = side * dist;
+            float yawJitter = UnityEngine.Random.Range(-35f, 35f);
+            spawnRot *= Quaternion.Euler(0f, yawJitter, 0f);
+        }
+        else
+        {
+            lateralOffset = UnityEngine.Random.Range(-1.2f, 1.2f);
+        }
+
         float y = float.IsNaN(spawnY) ? cpCenter.y + 0.5f : spawnY;
-        spawnPos = new Vector3(cpCenter.x, y, cpCenter.z) + right * lateralJitter;
+        spawnPos = new Vector3(cpCenter.x, y, cpCenter.z) + right * lateralOffset;
 
         _currentCheckpointIndex = nextIndex;
         _currentLap = 0;
+        return true;
+    }
+
+    public bool TryGetLastPassedCheckpointPose(float spawnY, out Vector3 pos, out Quaternion rot)
+    {
+        var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (checkpoints == null || checkpoints.Count == 0)
+        {
+            pos = transform.position;
+            rot = transform.rotation;
+            return false;
+        }
+
+        int count = checkpoints.Count;
+        BoxCollider targetCp = GetValidCurrentCheckpoint(false);
+        if (targetCp == null)
+        {
+            pos = transform.position;
+            rot = transform.rotation;
+            return false;
+        }
+
+        int targetIdx = _currentCheckpointIndex;
+        BoxCollider prevCp = targetCp;
+        for (int step = 1; step <= count; step++)
+        {
+            int prevIdx = (targetIdx - step + count) % count;
+            if (checkpoints[prevIdx] != null && checkpoints[prevIdx].enabled && checkpoints[prevIdx].gameObject.activeInHierarchy)
+            {
+                prevCp = checkpoints[prevIdx];
+                break;
+            }
+        }
+
+        Vector3 prevCenter = prevCp.transform.TransformPoint(prevCp.center);
+        Vector3 targetCenter = targetCp.transform.TransformPoint(targetCp.center);
+        Vector3 forward = targetCenter - prevCenter;
+        forward.y = 0f;
+
+        rot = forward.sqrMagnitude > 0.001f
+            ? Quaternion.LookRotation(forward.normalized, Vector3.up)
+            : prevCp.transform.rotation;
+
+        float y = float.IsNaN(spawnY) ? prevCenter.y + 0.5f : spawnY;
+        pos = new Vector3(prevCenter.x, y, prevCenter.z);
         return true;
     }
 

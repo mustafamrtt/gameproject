@@ -34,7 +34,12 @@ public class CarAIAgent : MonoBehaviour
     [SerializeField] private float _scanLength = 5.0f;
     [SerializeField] private float _checkpointTimeout = 8f;
     [SerializeField] private float _reverseTimeout = 3.0f;
+    [SerializeField] private float _offTrackTimeout = 5.0f;
+    [SerializeField] private float _stuckTimeout = 6.0f;
     [SerializeField] private bool _randomizeSpawnOnReset = false;
+    [SerializeField, Range(0f, 1f)] private float _offTrackSpawnChance = 0.25f;
+    [SerializeField] private float _offTrackSpawnMinOffset = 3.8f;
+    [SerializeField] private float _offTrackSpawnMaxOffset = 5.5f;
     [SerializeField] private bool _drawTargetCheckpointLine = true;
     [SerializeField] private LayerMask _pickupLayer;
     [SerializeField] private LayerMask _oilHazardLayer;
@@ -45,6 +50,9 @@ public class CarAIAgent : MonoBehaviour
     private float _pendingReward = 0f;
     private float _timeSinceLastCheckpoint = 0f;
     private float _reverseTimer = 0f;
+    private float _offTrackTimer = 0f;
+    private float _stuckTimer = 0f;
+    private bool _wasFullyOffTrack = false;
     private float _prevCheckpointDistance = -1f;
     private float _lastSteer = 0f;
     private float _currentSteer = 0f;
@@ -177,7 +185,7 @@ public class CarAIAgent : MonoBehaviour
         float forwardSpeed = _states[7];
         float cpRelZ = _states[12];
 
-        // 3. Checkpoint'e yaklaşma / uzaklaşma (ana yoğun sinyal; pist dışından kesmeye ödül yok)
+        // 3. Checkpoint'e yaklaşma / uzaklaşma (pist dışında da yola/checkpoint'e dönüşü yönlendirir)
         float currDist = _checkpointTracker != null ? _checkpointTracker.GetDistanceToNextCheckpoint() : -1f;
         if (currDist >= 0f)
         {
@@ -186,10 +194,8 @@ public class CarAIAgent : MonoBehaviour
                 float deltaDist = Mathf.Clamp(_prevCheckpointDistance - currDist, -5f, 5f);
                 if (deltaDist > 0f)
                 {
-                    if (offTrackRatio < 0.5f)
-                    {
-                        _pendingReward += deltaDist * 0.12f;
-                    }
+                    float progressWeight = offTrackRatio < 0.5f ? 0.12f : 0.08f;
+                    _pendingReward += deltaDist * progressWeight;
                 }
                 else if (deltaDist < 0f)
                 {
@@ -230,10 +236,30 @@ public class CarAIAgent : MonoBehaviour
             _pendingReward -= (maxEdgeProximity - 0.75f) * 0.08f;
         }
 
-        // 6. Kısmi pist dışı uyarısı (1-3 tekerlek dışarıdayken net negatif sinyal)
+        // 6. Kısmi pist dışı uyarısı ve tam pist dışı kurtarma mekaniği
         if (offTrackRatio > 0f && offTrackRatio < 1.0f)
         {
             _pendingReward -= offTrackRatio * 0.12f;
+        }
+
+        if (offTrackRatio >= 1.0f)
+        {
+            if (!_wasFullyOffTrack)
+            {
+                _wasFullyOffTrack = true;
+                _pendingReward -= 2.0f;
+            }
+            _pendingReward -= 0.08f;
+            _offTrackTimer += dt;
+        }
+        else if (offTrackRatio <= 0.25f)
+        {
+            if (_wasFullyOffTrack)
+            {
+                _pendingReward += 1.0f;
+                _wasFullyOffTrack = false;
+            }
+            _offTrackTimer = 0f;
         }
 
         if (forwardSpeed < -0.05f)
@@ -247,28 +273,94 @@ public class CarAIAgent : MonoBehaviour
 
         _timeSinceLastCheckpoint += dt;
 
-        // 7. Terminal cezalar (pist dışı / timeout > 2+ checkpoint değerinde caydırıcı)
-        if (offTrackRatio >= 1.0f)
+        bool isTrainingMode = ServerConfig.SelectedMode == "train";
+
+        if (isTrainingMode)
         {
-            _pendingReward -= 5.0f;
-            IsDone = true;
-            LastDoneReason = "OffTrack";
-            Debug.Log($"[CarAIAgent:{name}] Reset sebebi: OffTrack (wheels={offTrackRatio:F2}, cpIdx={CurrentCheckpointIndex})");
+            // 7. Eğitimde terminal cezalar (ajan pist dışından dönmek için _offTrackTimeout süre alır)
+            if (_offTrackTimer >= _offTrackTimeout)
+            {
+                _pendingReward -= 5.0f;
+                IsDone = true;
+                LastDoneReason = "OffTrackTimeout";
+                Debug.Log($"[CarAIAgent:{name}] Reset sebebi: OffTrackTimeout (t={_offTrackTimer:F1}s, cpIdx={CurrentCheckpointIndex})");
+            }
+            else if (_reverseTimer >= _reverseTimeout)
+            {
+                _pendingReward -= 5.0f;
+                IsDone = true;
+                LastDoneReason = "ReverseTimeout";
+                Debug.Log($"[CarAIAgent:{name}] Reset sebebi: ReverseTimeout (speed={forwardSpeed:F2}, cpIdx={CurrentCheckpointIndex})");
+            }
+            else if (_timeSinceLastCheckpoint >= _checkpointTimeout)
+            {
+                _pendingReward -= 4.0f;
+                IsDone = true;
+                LastDoneReason = "CheckpointTimeout";
+                Debug.Log($"[CarAIAgent:{name}] Reset sebebi: CheckpointTimeout (t={_timeSinceLastCheckpoint:F1}s, cpIdx={CurrentCheckpointIndex}, speed={forwardSpeed:F2}, cpRelZ={cpRelZ:F2})");
+            }
         }
-        else if (_reverseTimer >= _reverseTimeout)
+        else
         {
-            _pendingReward -= 5.0f;
-            IsDone = true;
-            LastDoneReason = "ReverseTimeout";
-            Debug.Log($"[CarAIAgent:{name}] Reset sebebi: ReverseTimeout (speed={forwardSpeed:F2}, cpIdx={CurrentCheckpointIndex})");
+            // Oyun (test) modunda ResetAgent çalışmaz; sadece araç gerçekten sıkışır/devrilirse son checkpoint'e yumuşakça alınır
+            bool isFlipped = Vector3.Dot(transform.up, Vector3.up) < 0.35f;
+            bool isBarelyMoving = Mathf.Abs(forwardSpeed) < 0.03f;
+            if (isFlipped || isBarelyMoving || _offTrackTimer >= _stuckTimeout)
+            {
+                _stuckTimer += dt;
+            }
+            else
+            {
+                _stuckTimer = 0f;
+            }
+
+            if (_stuckTimer >= _stuckTimeout)
+            {
+                RecoverToTrack();
+            }
         }
-        else if (_timeSinceLastCheckpoint >= _checkpointTimeout)
+    }
+
+    public void RecoverToTrack()
+    {
+        _stuckTimer = 0f;
+        _offTrackTimer = 0f;
+        _reverseTimer = 0f;
+        _timeSinceLastCheckpoint = 0f;
+        _wasFullyOffTrack = false;
+
+        Vector3 targetPos = _startPosition;
+        Quaternion targetRot = _startRotation;
+
+        if (_checkpointTracker != null &&
+            _checkpointTracker.TryGetLastPassedCheckpointPose(_startPosition.y, out Vector3 cpPos, out Quaternion cpRot))
         {
-            _pendingReward -= 4.0f;
-            IsDone = true;
-            LastDoneReason = "CheckpointTimeout";
-            Debug.Log($"[CarAIAgent:{name}] Reset sebebi: CheckpointTimeout (t={_timeSinceLastCheckpoint:F1}s, cpIdx={CurrentCheckpointIndex}, speed={forwardSpeed:F2}, cpRelZ={cpRelZ:F2})");
+            targetPos = cpPos;
+            targetRot = cpRot;
         }
+
+        if (_carController != null)
+        {
+            _carController.Steer(0f);
+            _carController.Throttle(0f);
+        }
+
+        if (_rb != null)
+        {
+            _rb.linearVelocity = Vector3.zero;
+            _rb.angularVelocity = Vector3.zero;
+            _rb.position = targetPos;
+            _rb.rotation = targetRot;
+        }
+
+        transform.SetPositionAndRotation(targetPos, targetRot);
+        Physics.SyncTransforms();
+
+        _prevCheckpointDistance = _checkpointTracker != null
+            ? _checkpointTracker.GetDistanceToNextCheckpoint()
+            : -1f;
+
+        Debug.Log($"[CarAIAgent:{name}] Unstuck: son geçilen checkpoint'e geri alındı (cpIdx={CurrentCheckpointIndex}, lap={CurrentLap}).");
     }
 
     private void HandleCheckpointPassed()
@@ -372,6 +464,9 @@ public class CarAIAgent : MonoBehaviour
         _lastTrackedLap = 0;
         _timeSinceLastCheckpoint = 0f;
         _reverseTimer = 0f;
+        _offTrackTimer = 0f;
+        _stuckTimer = 0f;
+        _wasFullyOffTrack = false;
         _lastSteer = 0f;
         _currentSteer = 0f;
         _currentAccel = 0f;
@@ -379,8 +474,16 @@ public class CarAIAgent : MonoBehaviour
         Vector3 targetPos = _startPosition;
         Quaternion targetRot = _startRotation;
 
+        float offTrackChance = ServerConfig.SelectedMode == "train" ? _offTrackSpawnChance : 0f;
+
         if (_randomizeSpawnOnReset && _checkpointTracker != null &&
-            _checkpointTracker.ResetToRandomCheckpoint(_startPosition.y, out Vector3 randomPos, out Quaternion randomRot))
+            _checkpointTracker.ResetToRandomCheckpoint(
+                _startPosition.y,
+                offTrackChance,
+                _offTrackSpawnMinOffset,
+                _offTrackSpawnMaxOffset,
+                out Vector3 randomPos,
+                out Quaternion randomRot))
         {
             targetPos = randomPos;
             targetRot = randomRot;
