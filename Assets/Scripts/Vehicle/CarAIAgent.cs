@@ -1,3 +1,4 @@
+using System;
 using TcpAiClient;
 using UnityEngine;
 
@@ -60,6 +61,7 @@ public class CarAIAgent : MonoBehaviour
 
     private Vector3 _startPosition;
     private Quaternion _startRotation;
+    public event Action<CarAIAgent> OnAgentReset;
 
     public bool IsDone { get; private set; }
     public string LastDoneReason { get; private set; } = "";
@@ -518,6 +520,8 @@ public class CarAIAgent : MonoBehaviour
         _prevCheckpointDistance = _checkpointTracker != null
             ? _checkpointTracker.GetDistanceToNextCheckpoint()
             : -1f;
+
+        OnAgentReset?.Invoke(this);
     }
 
 
