@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,7 +8,8 @@ public class GameManager : MonoBehaviour
 {
     #region Singleton_Var
     public static GameManager Instance { get; private set; }
-#endregion
+    #endregion
+
     public Transform[] Vehicles;
 
     private List<BoxCollider> _checkpoints = new();
@@ -44,7 +46,7 @@ public class GameManager : MonoBehaviour
         _checkpointInstantiator = null;
         LoadVehicles();
 
-        if (FindFirstObjectByType<SplineInstantiate>() != null)
+        if (FindObjectsByType<SplineInstantiate>(FindObjectsSortMode.None).Length > 0)
         {
             CollectCheckpoints();
         }
@@ -52,14 +54,14 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (_checkpoints.Count == 0 && FindFirstObjectByType<SplineInstantiate>() != null)
+        if (_checkpoints.Count == 0 && FindObjectsByType<SplineInstantiate>(FindObjectsSortMode.None).Length > 0)
         {
             CollectCheckpoints();
         }
     }
+
     public void LoadVehicles()
     {
-        // CarController her vehicle için ortaktır.
         CarController[] controllers = FindObjectsByType<CarController>(FindObjectsSortMode.None);
         Vehicles = new Transform[controllers.Length];
         for (int i = 0; i < controllers.Length; i++)
@@ -68,19 +70,58 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // GetNearestPoint içindeki "out f" spline üzerindeki checkpoint konumunu aktarır.
-    // Böylelikle bu değere göre sıralayabiliriz.
-    // İlgili diziye sıralı olarak dolduruluyor.
+    private SplineInstantiate FindCheckpointInstantiator()
+    {
+        SplineInstantiate[] all = FindObjectsByType<SplineInstantiate>(FindObjectsSortMode.None);
+        SplineInstantiate triggerFallback = null;
+
+        foreach (var inst in all)
+        {
+            if (inst == null) continue;
+
+            BoxCollider[] cols = inst.GetComponentsInChildren<BoxCollider>(false);
+            if (cols.Length == 0)
+            {
+                inst.UpdateInstances();
+                cols = inst.GetComponentsInChildren<BoxCollider>(false);
+            }
+
+            bool hasTrigger = false;
+            bool hasCheckpointName = inst.name.IndexOf("Checkpoint", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            foreach (var col in cols)
+            {
+                if (col == null || !col.enabled || !col.gameObject.activeInHierarchy || !col.isTrigger)
+                    continue;
+
+                hasTrigger = true;
+                if (col.name.IndexOf("Checkpoint", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    hasCheckpointName = true;
+                    break;
+                }
+            }
+
+            if (hasTrigger && hasCheckpointName)
+                return inst;
+
+            if (hasTrigger && triggerFallback == null)
+                triggerFallback = inst;
+        }
+
+        return triggerFallback;
+    }
+
     private void CollectCheckpoints()
     {
         _checkpoints.Clear();
 
         if (_checkpointInstantiator == null)
         {
-            _checkpointInstantiator = FindFirstObjectByType<SplineInstantiate>();
+            _checkpointInstantiator = FindCheckpointInstantiator();
             if (_checkpointInstantiator == null)
             {
-                Debug.LogError("GameManager: Sahnede SplineInstantiate bulunamadı!", this);
+                Debug.LogError("GameManager: Sahnede trigger BoxCollider üreten bir SplineInstantiate bulunamadı!", this);
                 return;
             }
         }
@@ -103,7 +144,8 @@ public class GameManager : MonoBehaviour
 
         foreach (BoxCollider col in found)
         {
-            if (col == null || !col.enabled || !col.gameObject.activeInHierarchy) continue;
+            if (col == null || !col.enabled || !col.gameObject.activeInHierarchy || !col.isTrigger)
+                continue;
 
             Vector3 worldCenter = col.transform.TransformPoint(col.center);
             Vector3 localPos = splineContainer.transform.InverseTransformPoint(worldCenter);
@@ -117,5 +159,7 @@ public class GameManager : MonoBehaviour
         {
             _checkpoints.Add(sorted[i].col);
         }
+
+        Debug.Log($"[GameManager] '{_checkpointInstantiator.name}' üzerinden {_checkpoints.Count} checkpoint toplandı.");
     }
 }
