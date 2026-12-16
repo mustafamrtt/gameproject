@@ -28,6 +28,12 @@ public class MainMenu : MonoBehaviour
         Audio.AudioSettings.EnsureLoaded();
         UiThemeHelper.EnsureEventSystem();
 
+        // Canvas dışındaki yardımcı/eski MainMenu bileşenlerinin sahnedeki butonlara ikinci kez bağlanmasını önle
+        if (GetComponentInParent<Canvas>() == null)
+        {
+            return;
+        }
+
         FindReferences();
 
         if (_settingsButton != null && _settingsButton.onClick.GetPersistentEventCount() == 0)
@@ -254,15 +260,32 @@ public class MainMenu : MonoBehaviour
         if (_settingsPanel == null)
         {
             Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
             Transform host = canvas != null ? canvas.transform : transform;
-            _settingsPanel = SettingsPanelUI.Create(host, () =>
-            {
-                if (_menuCard != null) _menuCard.SetActive(true);
-            });
+            _settingsPanel = SettingsPanelUI.Create(host, HandleSettingsClosed);
         }
 
-        if (_menuCard != null) _menuCard.SetActive(false);
+        if (CanToggleMenuCard())
+        {
+            _menuCard.SetActive(false);
+        }
+
         _settingsPanel.Open();
+    }
+
+    private void HandleSettingsClosed()
+    {
+        if (_menuCard != null)
+        {
+            _menuCard.SetActive(true);
+        }
+    }
+
+    private bool CanToggleMenuCard()
+    {
+        if (_menuCard == null || _menuCard == gameObject) return false;
+        if (_settingsPanel != null && _settingsPanel.transform.IsChildOf(_menuCard.transform)) return false;
+        return true;
     }
 
     public void StartGame()
