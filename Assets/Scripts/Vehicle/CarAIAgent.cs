@@ -38,8 +38,8 @@ public class CarAIAgent : MonoBehaviour
     [SerializeField] private float _stuckTimeout = 6.0f;
     [SerializeField] private bool _randomizeSpawnOnReset = false;
     [SerializeField, Range(0f, 1f)] private float _offTrackSpawnChance = 0.25f;
-    [SerializeField] private float _offTrackSpawnMinOffset = 3.8f;
-    [SerializeField] private float _offTrackSpawnMaxOffset = 5.5f;
+    [SerializeField] private float _offTrackSpawnMinOffset = 2.0f;
+    [SerializeField] private float _offTrackSpawnMaxOffset = 3.0f;
     [SerializeField] private bool _drawTargetCheckpointLine = true;
     [SerializeField] private LayerMask _pickupLayer;
     [SerializeField] private LayerMask _oilHazardLayer;
@@ -333,7 +333,7 @@ public class CarAIAgent : MonoBehaviour
         Quaternion targetRot = _startRotation;
 
         if (_checkpointTracker != null &&
-            _checkpointTracker.TryGetLastPassedCheckpointPose(_startPosition.y, out Vector3 cpPos, out Quaternion cpRot))
+            _checkpointTracker.TryGetNearestSafeRecoveryPose(_startPosition.y, out Vector3 cpPos, out Quaternion cpRot))
         {
             targetPos = cpPos;
             targetRot = cpRot;
@@ -490,7 +490,7 @@ public class CarAIAgent : MonoBehaviour
         }
         else if (_checkpointTracker != null &&
                  (_checkpointTracker.CurrentCheckpointIndex > 0 || _checkpointTracker.CurrentLap > 0) &&
-                 _checkpointTracker.TryGetLastPassedCheckpointPose(_startPosition.y, out Vector3 lastCpPos, out Quaternion lastCpRot))
+                 _checkpointTracker.TryGetNearestSafeRecoveryPose(_startPosition.y, out Vector3 lastCpPos, out Quaternion lastCpRot))
         {
             targetPos = lastCpPos;
             targetRot = lastCpRot;

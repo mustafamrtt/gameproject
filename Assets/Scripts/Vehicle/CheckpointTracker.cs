@@ -273,22 +273,101 @@ public class CheckpointTracker : MonoBehaviour
         return true;
     }
 
+    public bool TryGetNearestSafeRecoveryPose(float spawnY, out Vector3 pos, out Quaternion rot)
+    {
+        var checkpoints = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
+        if (checkpoints == null || checkpoints.Count == 0)
+        {
+            pos = transform.position;
+            rot = transform.rotation;
+            return false;
+        }
+
+        int count = checkpoints.Count;
+        BoxCollider targetCp = GetValidCurrentCheckpoint(false);
+        if (targetCp == null)
+        {
+            pos = transform.position;
+            rot = transform.rotation;
+            return false;
+        }
+
+        int targetIdx = _currentCheckpointIndex;
+        BoxCollider prevCp = targetCp;
+        for (int step = 1; step <= count; step++)
+        {
+            int prevIdx = (targetIdx - step + count) % count;
+            if (checkpoints[prevIdx] != null && checkpoints[prevIdx].enabled && checkpoints[prevIdx].gameObject.activeInHierarchy)
+            {
+                prevCp = checkpoints[prevIdx];
+                break;
+            }
+        }
+
+        Vector3 prevCenter = prevCp.transform.TransformPoint(prevCp.center);
+        Vector3 targetCenter = targetCp.transform.TransformPoint(targetCp.center);
+        Vector3 segment = targetCenter - prevCenter;
+        segment.y = 0f;
+        float segLen = segment.magnitude;
+        Vector3 forward = segLen > 0.001f ? segment / segLen : prevCp.transform.forward;
+
+        rot = forward.sqrMagnitude > 0.001f
+            ? Quaternion.LookRotation(forward.normalized, Vector3.up)
+            : prevCp.transform.rotation;
+
+        Vector3 flatPos = new Vector3(transform.position.x, 0f, transform.position.z);
+        float distToPrev = Vector3.Distance(flatPos, new Vector3(prevCenter.x, 0f, prevCenter.z));
+        float distToTarget = Vector3.Distance(flatPos, new Vector3(targetCenter.x, 0f, targetCenter.z));
+
+        Vector3 chosenPoint;
+        if (distToTarget < distToPrev && segLen > 4f)
+        {
+            float backOffset = Mathf.Min(3.5f, segLen * 0.35f);
+            chosenPoint = targetCenter - forward * backOffset;
+        }
+        else
+        {
+            chosenPoint = prevCenter;
+        }
+
+        float y = float.IsNaN(spawnY) ? chosenPoint.y + 0.5f : spawnY;
+        pos = new Vector3(chosenPoint.x, y, chosenPoint.z);
+        return true;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         var list = GameManager.Instance != null ? GameManager.Instance.Checkpoints : null;
         if (list == null || list.Count == 0) return;
-        if(!_raceStarted && other == list[0]) _raceStarted = true;
+        if (!_raceStarted && other == list[0]) _raceStarted = true;
 
         BoxCollider current = GetValidCurrentCheckpoint(false);
-        if (current != null && other == current)
+        if (current == null) return;
+
+        int count = list.Count;
+        int currentIdx = _currentCheckpointIndex;
+        int nextIdx = (currentIdx + 1) % count;
+        BoxCollider next = list[nextIdx];
+
+        if (other == current)
         {
-            _currentCheckpointIndex++;
-            if (_currentCheckpointIndex >= list.Count)
-            {
-                _currentCheckpointIndex = 0;
-                _currentLap++;
-            }
-            OnCheckpointPassed?.Invoke();
+            AdvanceCheckpoint(1, count);
         }
+        else if (next != null && next.enabled && next.gameObject.activeInHierarchy && other == next)
+        {
+            // 1 checkpoint kıl payı kaçırılıp ileri devam edildiyse hedefin geride donmasını önle
+            AdvanceCheckpoint(2, count);
+        }
+    }
+
+    private void AdvanceCheckpoint(int steps, int count)
+    {
+        _currentCheckpointIndex += steps;
+        while (_currentCheckpointIndex >= count)
+        {
+            _currentCheckpointIndex -= count;
+            _currentLap++;
+        }
+        OnCheckpointPassed?.Invoke();
     }
 }
