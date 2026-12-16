@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 
 public class GameManager : MonoBehaviour
@@ -23,12 +24,38 @@ public class GameManager : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
 
         LoadVehicles();
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Instance = null;
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        _checkpoints.Clear();
+        _checkpointInstantiator = null;
+        LoadVehicles();
+
+        if (FindFirstObjectByType<SplineInstantiate>() != null)
+        {
+            CollectCheckpoints();
+        }
+    }
+
     private void Start()
     {
-        CollectCheckpoints();
+        if (_checkpoints.Count == 0 && FindFirstObjectByType<SplineInstantiate>() != null)
+        {
+            CollectCheckpoints();
+        }
     }
     public void LoadVehicles()
     {
