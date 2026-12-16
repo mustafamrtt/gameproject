@@ -362,6 +362,7 @@ public class CheckpointTracker : MonoBehaviour
                 return;
             }
         }
+        OnCheckpointPassed?.Invoke();
     }
 
     private void TryAdvanceIfPassedByPlane()
