@@ -21,6 +21,23 @@ public class PlayerController : MonoBehaviour
         _dropAction = _input.actions["Drop"];
     }
 
+    private void Start()
+    {
+        if(string.Equals(ServerConfig.SelectedMode?.Trim(), "train", StringComparison.OrdinalIgnoreCase))
+        {
+            Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (Camera c in cameras)
+            {
+                if (c.gameObject.name == "TrainCamera")
+                {
+                    c.gameObject.SetActive(true);
+                    break;
+                }
+            }
+            gameObject.SetActive(false);
+        }
+    }
+
     private void Control()
     {
         Vector2 move = _moveAction.ReadValue<Vector2>();
