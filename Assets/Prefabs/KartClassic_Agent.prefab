@@ -3073,7 +3073,7 @@ MonoBehaviour:
   _oilPrefab: {fileID: 1712743611624204193, guid: bd51d150223bd5640a999e100be66efa, type: 3}
   _firePoint: {x: 0, y: 0, z: 1}
   _bombHeight: 2
-  _fireWidth: 2
+  _fireWidth: 0.5
   _laserInterval: 1
   _scanRadius: 50
 --- !u!114 &7950463175396342372
