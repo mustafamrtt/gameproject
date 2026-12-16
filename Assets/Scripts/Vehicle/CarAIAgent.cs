@@ -486,6 +486,13 @@ public class CarAIAgent : MonoBehaviour
             targetPos = randomPos;
             targetRot = randomRot;
         }
+        else if (_checkpointTracker != null &&
+                 (_checkpointTracker.CurrentCheckpointIndex > 0 || _checkpointTracker.CurrentLap > 0) &&
+                 _checkpointTracker.TryGetLastPassedCheckpointPose(_startPosition.y, out Vector3 lastCpPos, out Quaternion lastCpRot))
+        {
+            targetPos = lastCpPos;
+            targetRot = lastCpRot;
+        }
         else if (_checkpointTracker != null)
         {
             _checkpointTracker.ResetTracker();
