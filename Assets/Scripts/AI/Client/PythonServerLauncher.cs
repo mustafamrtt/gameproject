@@ -30,19 +30,13 @@ public class PythonServerLauncher : MonoBehaviour
 
         try
         {
-<<<<<<< Updated upstream
-            if (_client != null && !_client.IsConnected)
-            {
-                Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
-                await _client.ConnectAsync(_client.getHostname(), _client.getPort());
-=======
             bool isReady = await StartServerAsync(mode, model);
 
             if (isReady)
             {
-                Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
-                if (_client != null)
+                if (_client != null && !_client.IsConnected)
                 {
+                    Debug.Log("Python sunucusu hazır. TCP bağlantısı başlatılıyor...");
                     await _client.ConnectAsync(_client.getHostname(), _client.getPort());
                 }
             }
@@ -50,7 +44,6 @@ public class PythonServerLauncher : MonoBehaviour
             {
                 Debug.LogError("Python sunucusu başlatılamadı veya zaman aşımına uğradı.");
                 StopServer();
->>>>>>> Stashed changes
             }
         }
         finally
